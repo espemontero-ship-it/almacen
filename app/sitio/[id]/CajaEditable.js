@@ -947,7 +947,9 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
       setSaltadas(new Set());
       setPresentes([]);
       setQuedanPorQuitar(null);
-      setTerminada({ siguiente: d.siguiente || null });
+      // Si la caja está en algún inventario abierto, se vuelve a la lista del inventario (pedido por ella).
+      if (d.enInventario) { router.push('/inventario'); return; }
+      setTerminada({});
       router.refresh();
     } catch (err) {
       setErrorRevision(err.message || T[en ? 'en' : 'es'].error);
@@ -1030,7 +1032,6 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
         )}
         {!soloVer && !revisando && !terminada && <button type="button" className="boton-secundario" onClick={empezar}>{r.hacer}</button>}
         {!soloVer && revisando && <button type="button" className="boton-secundario" onClick={cajaRevisada}>{r.revisada}</button>}
-        {!soloVer && terminada?.siguiente && <a href={`/sitio/${terminada.siguiente}`} className="boton-secundario">{r.siguiente}</a>}
         <span className="esc solo-escritorio cx-barra-vistas">
           <span className="esc-vistas">
             <button type="button" className={vista === 'cuadricula' ? 'esc-vista-activa' : ''} onClick={() => elegir('cuadricula')}>{en ? 'Grid' : 'Cuadrícula'}</button>

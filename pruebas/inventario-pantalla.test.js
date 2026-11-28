@@ -31,7 +31,7 @@ function servidor({ marcas = [], presentes = [], activa = true } = {}) {
     }
     if (c.accion === 'marcarTodas') return { ok: true };
     if (c.accion === 'saltarFoto') { estado.saltadas.push(c.id); return { ok: true }; }
-    if (c.accion === 'revisarCaja') { estado.activa = false; return { ok: true, siguiente: null }; }
+    if (c.accion === 'revisarCaja') { estado.activa = false; return { ok: true, enInventario: estado.enInventario || false }; }
     return { ok: true };
   });
   return { red, estado };
@@ -101,6 +101,15 @@ describe('inventario de una caja (compartido)', () => {
     await waitFor(() => expect(container.textContent).toContain('Caja revisada. Gracias.'));
     expect(acciones(red)).toEqual(['marcarTodas', 'revisarCaja']);
     expect(screen.queryByRole('button', { name: 'Hacer inventario' })).toBe(null);
+  });
+
+  it('145b. si la caja está en un inventario abierto, al revisarla vuelve a la lista del inventario', async () => {
+    const { red, estado } = servidor();
+    estado.enInventario = true;
+    caja({ revisionInicial: { activa: true, marcas: [{ id: 1, nombre: 'Espe' }, { id: 3, nombre: 'Espe' }], saltadas: [], presentes: [], yo: 'Espe' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Caja revisada' }));
+    await waitFor(() => expect(empuja).toHaveBeenCalledWith('/inventario'));
+    expect(acciones(red)).toContain('revisarCaja');
   });
 
   it('146. si la caja ya está en revisión (o la abre un inventario), entra sola con lo que marcaron otros y quién está dentro', () => {

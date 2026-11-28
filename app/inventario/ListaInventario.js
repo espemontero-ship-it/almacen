@@ -45,7 +45,7 @@ const nombreCaja = c => [c.codigo, c.nombre].filter(Boolean).join(' ');
 // Inventario abierto: todas sus cajas, primero las pendientes. Cada caja se abre tocándola; quien edita puede
 // marcarla revisada con un toque (como "Caja revisada" con todo bien) o borrarla con su ✕. "Añadir caja" crea
 // una caja que entra en este inventario.
-export default function ListaInventario({ pendientes, revisadas, idioma, puedeEditar, cerrar = null, progreso = '' }) {
+export default function ListaInventario({ inventarioId, pendientes, revisadas, idioma, puedeEditar, cerrar = null, progreso = '' }) {
   const x = T[idioma === 'en' ? 'en' : 'es'];
   const router = useRouter();
   const [marcando, setMarcando] = useState(null);
@@ -141,7 +141,7 @@ export default function ListaInventario({ pendientes, revisadas, idioma, puedeEd
     <div className="inv-cajas">
       <p className="inv-acciones">
         {progreso && <strong className="inv-progreso">{progreso}</strong>}
-        {puedeEditar && <Link href="/caja-nueva?inventario=1" className="boton-secundario">{x.anadirCaja}</Link>}
+        {puedeEditar && <Link href={`/caja-nueva?inventario=${inventarioId}`} className="boton-secundario">{x.anadirCaja}</Link>}
         {cerrar}
       </p>
       {error && <p className="error">{error}</p>}

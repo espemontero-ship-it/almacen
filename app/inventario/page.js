@@ -7,7 +7,7 @@ import ListaInventario from './ListaInventario';
 import { idiomaActual } from '../../lib/idioma';
 import { textos } from '../../lib/textos';
 import { sesionActual } from '../../lib/sesionActual';
-const { listarCajas, tiposDeCaja, inventarioActual, inventarioPorId, inventariosAnteriores } = require('../../lib/edicion.cjs');
+const { listarCajas, tiposDeCaja, inventariosAbiertos, inventarioPorId, inventariosAnteriores } = require('../../lib/edicion.cjs');
 
 export const dynamic = 'force-dynamic';
 
@@ -92,8 +92,9 @@ function ListaRevisadas({ cajas, idioma }) {
 }
 
 // Inventario. Lo ve todo el que entra con su usuario. Administración abre (general, por tipos o cajas sueltas) y
-// cierra; con uno abierto, salen sus cajas (pendientes y revisadas): quien edita las marca revisadas, las borra o
-// añade cajas; quien solo consulta, las ve. Debajo, los inventarios anteriores.
+// cierra. Puede haber varios abiertos: salen uno debajo de otro (el más reciente arriba), cada uno con su nombre y
+// sus cajas (pendientes y revisadas): quien edita las marca revisadas, las borra o añade cajas; quien solo
+// consulta, las ve. Debajo, abrir otro (administración) y los inventarios anteriores.
 export default async function Inventario({ searchParams }) {
   const sesion = await sesionActual();
   if (!sesion) notFound();
@@ -128,50 +129,52 @@ export default async function Inventario({ searchParams }) {
     );
   }
 
-  const actual = await inventarioActual();
-  const anteriores = actual ? [] : await inventariosAnteriores();
-  const cajas = actual || !esAdmin ? [] : await listarCajas();
-  const tipos = actual || !esAdmin ? [] : await tiposDeCaja();
+  const abiertos = await inventariosAbiertos();
+  const anteriores = await inventariosAnteriores();
+  const cajas = esAdmin ? await listarCajas() : [];
+  const tipos = esAdmin ? await tiposDeCaja() : [];
   return (
     <>
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido">
-        <h1 className={actual ? 'sitio-titulo inv-titulo' : 'sitio-titulo'}>{actual ? nombreInventario(actual, x) : x.titulo}</h1>
-        {actual ? (
-          <>
-            {/* Debajo del nombre, en una fila: cuántas van y los botones; luego las cajas */}
-            <ListaInventario
-              progreso={x.nDeM(actual.revisadas.length, actual.total)}
-              pendientes={actual.sinRevisar}
-              revisadas={actual.revisadas}
-              idioma={idioma}
-              puedeEditar={puedeEditar}
-              cerrar={esAdmin ? <CerrarInventario id={actual.id} quedan={actual.sinRevisar.length} idioma={idioma} /> : null}
-            />
-          </>
+        {abiertos.length === 0 && <h1 className="sitio-titulo">{x.titulo}</h1>}
+        {abiertos.map((inv, n) => {
+          const Titulo = n === 0 ? 'h1' : 'h2';
+          return (
+            <section key={inv.id} className="inv-abierto">
+              {/* Nombre; debajo, en una fila, cuántas van y los botones; luego las cajas */}
+              <Titulo className="sitio-titulo inv-titulo">{nombreInventario(inv, x)}</Titulo>
+              <ListaInventario
+                inventarioId={inv.id}
+                progreso={x.nDeM(inv.revisadas.length, inv.total)}
+                pendientes={inv.sinRevisar}
+                revisadas={inv.revisadas}
+                idioma={idioma}
+                puedeEditar={puedeEditar}
+                cerrar={esAdmin ? <CerrarInventario id={inv.id} quedan={inv.sinRevisar.length} idioma={idioma} /> : null}
+              />
+            </section>
+          );
+        })}
+        {abiertos.length === 0 && !esAdmin && <p className="aviso">{x.sinAbierto}</p>}
+        {esAdmin && <AbrirInventario
+          idioma={idioma}
+          tipos={tipos.map(tp => ({ letra: tp.letra, texto: t.tipos[tp.letra] || tp.letra, cajas: tp.cajas }))}
+          cajas={cajas.map(c => ({ id: c.id, texto: nombreCaja(c) }))}
+        />}
+        <h2 className="grupo-titulo inv-subtitulo">{x.anteriores}</h2>
+        {anteriores.length ? (
+          <ul className="lista inv-lista">
+            {anteriores.map(i => (
+              <li key={i.id} className="historial-linea">
+                <Link href={`/inventario?ver=${i.id}`} className="historial-que inv-anterior">
+                  {nombreInventario(i, x)} – {diaMes(i.cerrado)} · {x.nDeM(i.revisadas, i.total)}
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <>
-            {!esAdmin && <p className="aviso">{x.sinAbierto}</p>}
-            {esAdmin && <AbrirInventario
-              idioma={idioma}
-              tipos={tipos.map(tp => ({ letra: tp.letra, texto: t.tipos[tp.letra] || tp.letra, cajas: tp.cajas }))}
-              cajas={cajas.map(c => ({ id: c.id, texto: nombreCaja(c) }))}
-            />}
-            <h2 className="grupo-titulo inv-subtitulo">{x.anteriores}</h2>
-            {anteriores.length ? (
-              <ul className="lista inv-lista">
-                {anteriores.map(i => (
-                  <li key={i.id} className="historial-linea">
-                    <Link href={`/inventario?ver=${i.id}`} className="historial-que inv-anterior">
-                      {nombreInventario(i, x)} – {diaMes(i.cerrado)} · {x.nDeM(i.revisadas, i.total)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="aviso">{x.ninguno}</p>
-            )}
-          </>
+          <p className="aviso">{x.ninguno}</p>
         )}
       </main>
     </>

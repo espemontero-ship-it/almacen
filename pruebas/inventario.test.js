@@ -9,21 +9,21 @@ describe('inventario de una caja', () => {
     expect(await ed().ultimaRevision(d.p1)).toBe(null);
     const r = await ed().revisarCaja(d.p1, ADMIN);
     expect(r.usuario_nombre).toBe('Admin de prueba');
-    expect(r.siguiente).toBe(null);
+    expect(r.enInventario).toBe(false);
     expect((await ed().ultimaRevision(d.p1)).usuario_nombre).toBe('Admin de prueba');
     expect((await ed().historial({ sitioId: d.p1, idioma: 'es' }))[0]).toMatchObject({ accion: 'revisada' });
   });
 
-  it('131. si hay un inventario abierto que incluye la caja, cuenta para él y propone la siguiente sin revisar', async () => {
+  it('131. si hay un inventario abierto que incluye la caja, cuenta para él (y la pantalla vuelve a la lista del inventario)', async () => {
     const { query } = db();
     const inv = (await query("INSERT INTO inventarios (tipo) VALUES ('general') RETURNING id")).rows[0].id;
     await query('INSERT INTO inventario_cajas (inventario_id, sitio_id) VALUES ($1, $2), ($1, $3)', [inv, d.p1, d.c1]);
     expect(await ed().inventarioAbiertoDe(d.p1)).toBe(inv);
     const r = await ed().revisarCaja(d.p1, ADMIN);
-    expect(r.siguiente).toBe(d.c1);
+    expect(r.enInventario).toBe(true);
     const ultima = (await query('SELECT inventario_id FROM revisiones WHERE sitio_id = $1 ORDER BY id DESC LIMIT 1', [d.p1])).rows[0];
     expect(ultima.inventario_id).toBe(inv);
-    expect((await ed().revisarCaja(d.c1, ADMIN)).siguiente).toBe(null);
+    expect((await ed().revisarCaja(d.c1, ADMIN)).enInventario).toBe(true);
   });
 
   it('132. un inventario cerrado ya no cuenta', async () => {
@@ -134,10 +134,9 @@ describe('abrir y cerrar inventarios', () => {
     expect(tipos.find(t => t.letra === 'P').cajas).toBeGreaterThan(0);
   });
 
-  it('154. se abre por cajas sueltas; solo puede haber uno abierto; las cajas entran solas en inventario', async () => {
+  it('154. se abre por cajas sueltas; las cajas entran solas en inventario', async () => {
     const inv = await ed().abrirInventario({ forma: 'cajas', cajas: [d.p1] }, ADMIN);
     expect(inv.cajas).toBe(1);
-    await expect(ed().abrirInventario({ forma: 'general' }, ADMIN)).rejects.toThrow('Ya hay un inventario abierto');
     const actual = await ed().inventarioActual();
     expect(actual).toMatchObject({ id: inv.id, total: 1, detalle: { forma: 'cajas' } });
     expect(actual.revisadas).toEqual([]);
@@ -177,6 +176,32 @@ describe('abrir y cerrar inventarios', () => {
   });
 });
 
+describe('varios inventarios abiertos', () => {
+  it('158. se pueden abrir varios a la vez; una caja que está en dos cuenta para los dos al revisarla; cerrar uno no toca el otro', async () => {
+    const { query } = db();
+    await query('UPDATE inventarios SET cerrado = now() WHERE cerrado IS NULL');
+    const deP = await ed().abrirInventario({ forma: 'cajas', cajas: [d.p1] }, ADMIN);
+    const general = await ed().abrirInventario({ forma: 'cajas', cajas: [d.p1, d.c1] }, ADMIN);
+    expect((await ed().inventariosAbiertos()).map(i => i.id)).toEqual([general.id, deP.id]);
+    expect((await ed().estadoRevision(d.p1, ADMIN)).activa).toBe(true);
+    expect((await ed().revisarCaja(d.p1, ADMIN)).enInventario).toBe(true);
+    const [g, p] = await ed().inventariosAbiertos();
+    expect(g.revisadas.map(c => c.id)).toEqual([d.p1]);
+    expect(p.revisadas.map(c => c.id)).toEqual([d.p1]);
+    expect((await ed().estadoRevision(d.p1, ADMIN)).activa).toBe(false);
+    await ed().cerrarInventario(deP.id);
+    const [sigue] = await ed().inventariosAbiertos();
+    expect(sigue).toMatchObject({ id: general.id });
+    expect(sigue.revisadas.map(c => c.id)).toEqual([d.p1]);
+    expect(sigue.sinRevisar.map(c => c.id)).toEqual([d.c1]);
+    expect((await ed().estadoRevision(d.c1, ADMIN)).activa).toBe(true);
+    const nueva = await ed().crearCaja({ letra: 'P', numero: 92, alInventario: general.id }, ADMIN);
+    expect((await ed().inventariosAbiertos())[0].sinRevisar.some(c => c.id === nueva.id)).toBe(true);
+    await ed().borrarCaja(nueva.id, ADMIN);
+    await ed().cerrarInventario(general.id);
+  });
+});
+
 describe('pantalla Cajas', () => {
   it('160. cada caja trae su tipo, cuántos artículos y unidades tiene (sin lo quitado) y cuándo se revisó', async () => {
     const p1 = (await ed().listarCajas()).find(c => c.id === d.p1);
@@ -199,7 +224,7 @@ describe('lista de cajas del inventario abierto', () => {
     expect(c1.ultima_por).toBe('Admin de prueba');
     expect(c1.ultima_cuando).toBeTruthy();
     const total = inv.total;
-    const nueva = await ed().crearCaja({ letra: 'P', numero: 90, alInventario: true }, ADMIN);
+    const nueva = await ed().crearCaja({ letra: 'P', numero: 90, alInventario: id }, ADMIN);
     inv = await ed().inventarioActual();
     expect(inv.total).toBe(total + 1);
     expect(inv.sinRevisar.some(c => c.id === nueva.id)).toBe(true);

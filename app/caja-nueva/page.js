@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const LETRAS = ['P', 'C', 'O', 'M', 'L', 'D', 'A', 'U', 'R'];
 
-// ?inventario=1: viene de la pantalla Inventario; la caja nueva entra en el inventario abierto.
+// ?inventario=<id>: viene de un inventario abierto de la pantalla Inventario; la caja nueva entra en él.
 export default async function CajaNueva({ searchParams }) {
   const sesion = await sesionActual();
   if (!sesion || !['admin', 'editor'].includes(sesion.rol)) notFound();
@@ -25,7 +25,7 @@ export default async function CajaNueva({ searchParams }) {
     <>
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido">
-        <FormularioCaja letras={LETRAS} siguientes={siguientes} libres={libres} alInventario={inventario === '1'} idioma={idioma} />
+        <FormularioCaja letras={LETRAS} siguientes={siguientes} libres={libres} alInventario={/^\d+$/.test(inventario || '') ? Number(inventario) : false} idioma={idioma} />
       </main>
     </>
   );
