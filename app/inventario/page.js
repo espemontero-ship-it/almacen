@@ -160,7 +160,7 @@ export default async function Inventario({ searchParams }) {
         {esAdmin && <AbrirInventario
           idioma={idioma}
           tipos={tipos.map(tp => ({ letra: tp.letra, texto: t.tipos[tp.letra] || tp.letra, cajas: tp.cajas }))}
-          cajas={cajas.map(c => ({ id: c.id, texto: nombreCaja(c) }))}
+          cajas={cajas.map(c => ({ id: c.id, texto: nombreCaja(c), letra: c.letra || 'otros', articulos: c.articulos, unidades: c.unidades }))}
         />}
         <h2 className="grupo-titulo inv-subtitulo">{x.anteriores}</h2>
         {anteriores.length ? (

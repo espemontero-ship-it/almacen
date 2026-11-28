@@ -8,15 +8,21 @@ const T = {
     abrir: 'Abrir inventario', abrirlo: 'Abrir', cancelar: 'Cancelar',
     general: 'General: todas las cajas', tipos: 'Por tipo de caja', sueltas: 'Cajas individuales',
     otros: 'Otros sitios', error: 'No se ha podido abrir.',
+    cajas: (n, f) => `${f} ${n === 1 ? 'caja' : 'cajas'}`, articulos: (n, f) => `${f} ${n === 1 ? 'artículo' : 'artículos'}`, unidades: (n, f) => `${f} ${n === 1 ? 'unidad' : 'unidades'}`,
+    total: 'Vas a inventariar:',
   },
   en: {
     abrir: 'Open inventory', abrirlo: 'Open', cancelar: 'Cancel',
     general: 'General: all boxes', tipos: 'By box type', sueltas: 'Single boxes',
     otros: 'Other places', error: 'Could not be opened.',
+    cajas: (n, f) => `${f} ${n === 1 ? 'box' : 'boxes'}`, articulos: (n, f) => `${f} ${n === 1 ? 'item' : 'items'}`, unidades: (n, f) => `${f} ${n === 1 ? 'unit' : 'units'}`,
+    total: 'You will check:',
   },
 };
 
-// Abrir un inventario: general, por tipos (casillas con cuántas cajas tiene cada tipo) o eligiendo cajas con su casilla.
+// Abrir un inventario: general, por tipos (casillas) o eligiendo cajas con su casilla. Para saber el volumen (pedido por
+// ella): junto a cada opción, cuántas cajas, artículos y unidades tiene (contados como en Cajas, sin lo quitado), y
+// encima de "Abrir", el total de lo elegido.
 export default function AbrirInventario({ idioma, tipos, cajas }) {
   const x = T[idioma === 'en' ? 'en' : 'es'];
   const router = useRouter();
@@ -57,13 +63,21 @@ export default function AbrirInventario({ idioma, tipos, cajas }) {
     return <button type="button" className="boton-secundario" onClick={() => setAbierto(true)}>{x.abrir}</button>;
   }
 
+  const num = n => new Intl.NumberFormat(idioma === 'en' ? 'en-GB' : 'es-ES', { useGrouping: 'always' }).format(n);
+  const volumen = (lista, conCajas = true) => {
+    const a = lista.reduce((s, c) => s + (c.articulos || 0), 0);
+    const u = lista.reduce((s, c) => s + (c.unidades || 0), 0);
+    return [conCajas ? x.cajas(lista.length, num(lista.length)) : null, x.articulos(a, num(a)), x.unidades(u, num(u))].filter(Boolean).join(' · ');
+  };
+  const elegidasLista = forma === 'general' ? cajas : forma === 'tipos' ? cajas.filter(c => letras.has(c.letra)) : cajas.filter(c => elegidas.has(c.id));
+
   const listo = forma === 'general' || (forma === 'tipos' && letras.size) || (forma === 'cajas' && elegidas.size);
   return (
     <div className="inv-abrir">
       {[['general', x.general], ['tipos', x.tipos], ['cajas', x.sueltas]].map(([v, texto]) => (
         <label key={v} className="casilla">
           <input type="radio" name="forma" value={v} checked={forma === v} onChange={() => setForma(v)} />
-          {texto}
+          {texto}{v === 'general' ? ` · ${volumen(cajas)}` : ''}
         </label>
       ))}
       {forma === 'tipos' && (
@@ -71,7 +85,7 @@ export default function AbrirInventario({ idioma, tipos, cajas }) {
           {tipos.map(tp => (
             <label key={tp.letra} className="casilla">
               <input type="checkbox" checked={letras.has(tp.letra)} onChange={() => alternar(letras, setLetras)(tp.letra)} />
-              {tp.letra === 'otros' ? x.otros : tp.texto} · {tp.cajas}
+              {tp.letra === 'otros' ? x.otros : tp.texto} · {volumen(cajas.filter(c => c.letra === tp.letra))}
             </label>
           ))}
         </div>
@@ -81,11 +95,12 @@ export default function AbrirInventario({ idioma, tipos, cajas }) {
           {cajas.map(c => (
             <label key={c.id} className="casilla">
               <input type="checkbox" checked={elegidas.has(c.id)} onChange={() => alternar(elegidas, setElegidas)(c.id)} />
-              {c.texto}
+              {c.texto} · {volumen([c], false)}
             </label>
           ))}
         </div>
       )}
+      {listo && <p className="inv-abrir-total">{x.total} {volumen(elegidasLista)}</p>}
       <div className="inv-abrir-botones">
         <button type="button" className="boton-principal" disabled={!listo || enviando} onClick={abrir}>{x.abrirlo}</button>
         <button type="button" className="boton-secundario" onClick={() => setAbierto(false)}>{x.cancelar}</button>

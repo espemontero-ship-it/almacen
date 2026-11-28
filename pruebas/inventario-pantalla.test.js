@@ -187,20 +187,37 @@ describe('borrar una caja', () => {
 
 describe('pantalla Inventario', () => {
   const TIPOS = [{ letra: 'P', texto: 'P · Props', cajas: 2 }, { letra: 'C', texto: 'C · Cocina', cajas: 1 }];
-  const CAJAS = [{ id: 1, texto: 'P1 latex weapons' }, { id: 2, texto: 'C1' }];
+  const CAJAS = [
+    { id: 1, texto: 'P1 latex weapons', letra: 'P', articulos: 3, unidades: 1500 },
+    { id: 3, texto: 'P2', letra: 'P', articulos: 1, unidades: 1 },
+    { id: 2, texto: 'C1', letra: 'C', articulos: 2, unidades: 5 },
+  ];
 
-  it('158. "Abrir inventario" deja elegir general, por tipo (con cuántas cajas) o cajas sueltas, y lo abre', async () => {
+  it('158. "Abrir inventario" deja elegir general, por tipo (con su volumen) o cajas sueltas, y lo abre', async () => {
     const red = redDeMentira(() => ({ ok: true, id: 1, cajas: 1 }));
     render(<AbrirInventario idioma="es" tipos={TIPOS} cajas={CAJAS} />);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir inventario' }));
     fireEvent.click(screen.getByLabelText('Por tipo de caja'));
-    expect(screen.getByLabelText('P · Props · 2')).toBeTruthy();
+    expect(screen.getByLabelText('P · Props · 2 cajas · 4 artículos · 1.501 unidades')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Abrir' }).disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Cajas individuales'));
-    fireEvent.click(screen.getByLabelText('C1'));
+    fireEvent.click(screen.getByLabelText('C1 · 2 artículos · 5 unidades'));
     fireEvent.click(screen.getByRole('button', { name: 'Abrir' }));
     await waitFor(() => expect(red).toHaveLength(1));
     expect(red[0].cuerpo).toEqual({ accion: 'abrirInventario', forma: 'cajas', letras: [], cajas: [2] });
+  });
+
+  it('158b. el volumen: junto a cada opción cajas, artículos y unidades; encima de Abrir, el total de lo elegido', () => {
+    const { container } = render(<AbrirInventario idioma="es" tipos={TIPOS} cajas={CAJAS} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir inventario' }));
+    expect(screen.getByLabelText('General: todas las cajas · 3 cajas · 6 artículos · 1.506 unidades')).toBeTruthy();
+    expect(container.querySelector('.inv-abrir-total').textContent).toBe('Vas a inventariar: 3 cajas · 6 artículos · 1.506 unidades');
+    fireEvent.click(screen.getByLabelText('Por tipo de caja'));
+    expect(container.querySelector('.inv-abrir-total')).toBe(null);
+    fireEvent.click(screen.getByLabelText('C · Cocina · 1 caja · 2 artículos · 5 unidades'));
+    expect(container.querySelector('.inv-abrir-total').textContent).toBe('Vas a inventariar: 1 caja · 2 artículos · 5 unidades');
+    fireEvent.click(screen.getByLabelText(/^P · Props/));
+    expect(container.querySelector('.inv-abrir-total').textContent).toBe('Vas a inventariar: 3 cajas · 6 artículos · 1.506 unidades');
   });
 
   it('159. "Cerrar inventario" pregunta cuántas cajas quedan y, al cerrar, lleva al resumen', async () => {
