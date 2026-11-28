@@ -205,7 +205,7 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Color de acento índigo `#4e4f74`: no hay índigo en ninguna parte; todo lo principal es negro.
 - Botones del móvil de 48 de alto: solo los formularios (Crear caja, Entrar) miden 48; el resto, entre 28 y 32.
 - Letra de 16 en todo el móvil: el texto normal es de 16, pero barra, botones, filtros y tablas van a 13.
-- "Lo que más se usa, en la mitad de abajo de la pantalla": los botones están arriba; solo la barra de Mover sale abajo.
+- "Lo que más se usa, en la mitad de abajo de la pantalla": los botones están arriba; solo la barra de lo elegido (Mover, Quitar, ✓ Está) sale abajo.
 - "Un único tamaño de botón": hay varios (ver "Diferencias entre pantallas").
 
 ### Base
@@ -233,7 +233,7 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 | Barra de arriba (enlaces, buscador, botones) | 13 | 13 (buscador 16, "Almacén" 14) |
 | Buscador y Buscar, alto | 34 | 32 |
 | Filtros y desplegables, alto | 34 en el inicio; 28 en Caja y Cajas | 30 |
-| Botones de la caja (Añadir artículo, Mover, Hacer inventario), alto | 28 | 30 |
+| Botones de la caja (Añadir artículo, Hacer inventario), alto | 28 | 30 |
 | − y + de la caja | 22 | 28 |
 | Formularios (Crear caja, Entrar): campos y botón | 40 de alto, letra 16 | 48 de alto, letra 16 |
 | Títulos de columna | 12–14, gris | 11–13, gris |
@@ -470,3 +470,5 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Zonas (aclarado por ella): una zona es un espacio del almacén que puede tener cajas o artículos; la letra de cada caja ya dice en qué área está, así que no se meten las cajas en zonas. Quitado de "Pendiente de decidir" separar caja, zona, cajón y otros sitios.
 - Pruebas: 106 (nueva: volumen al abrir un inventario).
 - Error de Claude: con varios inventarios abiertos, al pulsar "Abrir" el formulario se quedaba a la vista y el inventario nuevo salía arriba, fuera de la pantalla; parecía que no hacía nada y en la web se abrieron dos generales repetidos (ella decidió dejarlos). Arreglado: al abrir, el formulario se cierra y la pantalla sube arriba.
+- Elegir y luego la acción (pedido por ella: primero se elige y luego qué se hace): en la caja, cada artículo lleva siempre su casilla (en la esquina de la foto) y "Elegir todos" va en la fila de títulos de la Lista (en la Cuadrícula, encima de las tarjetas). Con algo elegido sale abajo la barra "N elegidos · Cancelar" y, debajo, Mover, Quitar y, en inventario, ✓ Está. Mover sigue como antes (unidades en cada fila, "A qué caja" y "Mover a P4"); Quitar pregunta una vez "¿Quitar N artículos de esta caja?" y los manda a la papelera de la caja; ✓ Está los marca como comprobados. Quitado el botón "Mover" de arriba.
+- Pruebas: 110 (nuevas: elegir y hacer una acción en la caja).

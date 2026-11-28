@@ -206,7 +206,7 @@ function PideFoto({ c, r, revision, actualizar }) {
   );
 }
 
-function Linea({ c, idioma, version, actualizar, onQuitada, soloVer = false, revision = null, mover = null }) {
+function Linea({ c, idioma, version, actualizar, onQuitada, soloVer = false, revision = null, mover = null, seleccion = null }) {
   const r = R[idioma === 'en' ? 'en' : 'es'];
   const t = textos(idioma);
   const x = T[idioma === 'en' ? 'en' : 'es'];
@@ -281,9 +281,11 @@ function Linea({ c, idioma, version, actualizar, onQuitada, soloVer = false, rev
   ) : null;
   // Inventario (A): se marca tocando el artículo en una zona libre (no foto, números, comentario, botones ni campos).
   // Mover: mientras se eligen qué mover, tocar el artículo (o su casilla) lo elige o lo quita.
-  const elegido = mover ? mover.elegidos.has(c.id) : false;
-  const casillaMover = mover ? (
-    <input type="checkbox" className="cx-mover-casilla" checked={elegido} onChange={() => mover.alternar(c.id)} aria-label={(idioma === 'en' ? 'Move ' : 'Mover ') + c.nombre} />
+  // Elegir (pedido por ella): cada artículo lleva siempre su casilla; con lo elegido se hace la acción de la barra de abajo.
+  const sel = mover || seleccion;
+  const elegido = sel ? sel.elegidos.has(c.id) : false;
+  const casillaMover = sel ? (
+    <input type="checkbox" className="cx-mover-casilla" checked={elegido} onChange={() => sel.alternar(c.id)} aria-label={(idioma === 'en' ? 'Choose ' : 'Elegir ') + c.nombre} />
   ) : null;
   const tocar = mover ? e => {
     if (e.target.closest('button, input, textarea, select, a, [contenteditable]')) return;
@@ -821,6 +823,36 @@ function MoverBarra({ sitioId, idioma, lineas, alCancelar, alMover }) {
   );
 }
 
+// Con algo elegido: barra de abajo con cuántos, Cancelar y las acciones (Mover, Quitar y, en inventario, ✓ Está).
+function AccionesBarra({ idioma, n, revisando, alCancelar, alMover, alQuitar, alEsta }) {
+  const en = idioma === 'en';
+  const [preguntar, setPreguntar] = useState(false);
+  return (
+    <div className="mover-barra cx-acciones-barra">
+      <div className="mover-barra-fila">
+        <span className="mover-barra-cuantos">{en ? n + ' chosen' : n + (n === 1 ? ' elegido' : ' elegidos')}</span>
+        <button type="button" className="boton-secundario" onClick={alCancelar}>{en ? 'Cancel' : 'Cancelar'}</button>
+      </div>
+      <div className="mover-barra-fila">
+        <button type="button" className="boton-secundario" onClick={alMover}>{en ? 'Move' : 'Mover'}</button>
+        <button type="button" className="boton-secundario" onClick={() => setPreguntar(true)}>{en ? 'Remove' : 'Quitar'}</button>
+        {revisando && <button type="button" className="boton-secundario" onClick={alEsta}>{en ? '✓ There' : '✓ Está'}</button>}
+      </div>
+      {preguntar && (
+        <div className="dialogo-fondo" role="dialog" aria-modal="true">
+          <div className="dialogo">
+            <p>{en ? `Remove ${n} ${n === 1 ? 'item' : 'items'} from this box?` : `¿Quitar ${n} ${n === 1 ? 'artículo' : 'artículos'} de esta caja?`}</p>
+            <div className="revision-botones">
+              <button type="button" className="boton-principal" onClick={() => { setPreguntar(false); alQuitar(); }}>{en ? 'Yes, remove' : 'Sí, quitar'}</button>
+              <button type="button" className="boton-secundario" onClick={() => setPreguntar(false)}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, soloVer = false, codigo = '', llenado = null, titulo = null, resumen = '', revisionInicial = null, infoCorta = '' }) {
   const router = useRouter();
   const en = idioma === 'en';
@@ -1015,21 +1047,45 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
     return n;
   });
   const mover = moviendo ? { elegidos, alternar: alternarMover, poner: ponerMover } : null;
+  const seleccion = !soloVer && !moviendo ? { elegidos, alternar: alternarMover } : null;
+  const [errorAccion, setErrorAccion] = useState('');
+  // Quitar lo elegido: cada uno a la papelera de la caja, como su ✕.
+  async function quitarElegidos() {
+    setErrorAccion('');
+    const ids = [...elegidos.keys()];
+    const hechos = new Set();
+    try {
+      for (const id of ids) { await editar({ accion: 'quitar', id }); hechos.add(id); }
+    } catch (err) {
+      setErrorAccion(err.message || T[en ? 'en' : 'es'].error);
+    }
+    setLineas(ls => ls.filter(l => !hechos.has(l.id)));
+    setElegidos(new Map());
+    router.refresh();
+  }
+  // ✓ Está para lo elegido (en inventario): marca los que no estaban marcados.
+  async function estaElegidos() {
+    setErrorRevision('');
+    const ids = [...elegidos.keys()].filter(id => !comprobados.has(id));
+    setElegidos(new Map());
+    setComprobados(m => { const n = new Map(m); for (const id of ids) n.set(id, yo); return n; });
+    try {
+      for (const id of ids) await editar({ accion: 'marcarRevision', sitioId, id, marcado: true });
+    } catch (err) {
+      setErrorRevision(err.message || T[en ? 'en' : 'es'].error);
+    }
+  }
   // "Todo": marca todos los artículos de la caja con todas sus unidades (o los desmarca si ya estaban todos).
   const todosElegidos = lineas.length > 0 && lineas.every(l => elegidos.has(l.id));
   const elegirTodos = () => setElegidos(todosElegidos ? new Map() : new Map(lineas.map(l => [l.id, { cantidad: l.cantidad, rotos: l.rotos }])));
-  const comunes = { idioma, actualizar, onQuitada: quitada, soloVer, revision, mover };
+  const casillaTodos = <input type="checkbox" className="cx-mover-casilla" checked={todosElegidos} onChange={elegirTodos} aria-label={en ? 'Choose all' : 'Elegir todos'} />;
+  const comunes = { idioma, actualizar, onQuitada: quitada, soloVer, revision, mover, seleccion };
 
   return (
     <>
       <div className="cx-barra-caja cab-barra cab-op2">
         <span className={'cab-linea cab-izq' + (revisando ? ' cab-inv' : '')}>{titulo}<span className="cab-gris">{resumenVisto}</span></span>
         {!soloVer && <AnadirArticulo sitioId={sitioId} etiquetas={etiquetas} idioma={idioma} onHecho={() => router.refresh()} nombreCaja={codigo} />}
-        {!soloVer && lineas.length > 0 && (
-          <button type="button" className="boton-secundario" onClick={() => { setMoviendo(!moviendo); setElegidos(new Map()); setAvisoMover(''); }}>
-            {en ? 'Move' : 'Mover'}
-          </button>
-        )}
         {!soloVer && !revisando && !terminada && <button type="button" className="boton-secundario" onClick={empezar}>{r.hacer}</button>}
         {!soloVer && revisando && <button type="button" className="boton-secundario" onClick={cajaRevisada}>{r.revisada}</button>}
         <span className="esc solo-escritorio cx-barra-vistas">
@@ -1064,10 +1120,21 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
           {errorDeshacer && <span className="error"> {errorDeshacer}</span>}
         </p>
       )}
-      {moviendo && (
-        <span className="cx-mover-todos">
-          <input type="checkbox" className="cx-mover-casilla" checked={todosElegidos} onChange={elegirTodos} aria-label={en ? 'Choose all' : 'Elegir todos'} />
-        </span>
+      {errorAccion && <p className="error cx-leyenda-caja">{errorAccion}</p>}
+      {/* Elegir todos: en la Lista va en la fila de títulos, encima de las casillas; en la Cuadrícula, encima de las tarjetas */}
+      {!soloVer && lineas.length > 0 && (vista === 'cuadricula' || moviendo) && (
+        <span className="cx-mover-todos">{casillaTodos}</span>
+      )}
+      {seleccion && elegidos.size > 0 && (
+        <AccionesBarra
+          idioma={idioma}
+          n={elegidos.size}
+          revisando={revisando}
+          alCancelar={() => setElegidos(new Map())}
+          alMover={() => { setAvisoMover(''); setMoviendo(true); }}
+          alQuitar={quitarElegidos}
+          alEsta={estaElegidos}
+        />
       )}
       {moviendo && (
         <MoverBarra
@@ -1097,7 +1164,7 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
                         <table key={k} className="esc-tabla esc-lista-B cx-tabla-caja">
                           <thead>
                             <tr>
-                              <th className="esc-c-foto" />
+                              <th className="esc-c-foto">{!soloVer && !esRevisados && k === 0 ? casillaTodos : null}</th>
                               <th>{tituloOrden('articulo', en ? 'Item' : 'Artículo')}</th>
                               <th className="esc-num">{tituloOrden('total', 'Total')}</th>
                               <th className="esc-num">{tituloOrden('rotas', en ? 'Broken' : 'Rotas')}</th>

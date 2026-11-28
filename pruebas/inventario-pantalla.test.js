@@ -258,3 +258,54 @@ describe('ordenar la Lista de la caja y abrir cajas desde sus códigos', () => {
     expect(alArticulo).not.toHaveBeenCalled();
   });
 });
+
+describe('elegir artículos de la caja y hacer una acción', () => {
+  // La Lista sale dos veces (ordenador y móvil): se usa la primera casilla de cada artículo.
+  const casilla = nombre => screen.getAllByLabelText('Elegir ' + nombre)[0];
+
+  it('170. cada artículo lleva su casilla y arriba "Elegir todos"; con algo elegido sale la barra con Mover y Quitar; ya no hay botón Mover arriba', () => {
+    servidor({ activa: false });
+    const { container } = caja();
+    expect(container.querySelector('.cx-acciones-barra')).toBe(null);
+    expect(container.querySelector('.cx-barra-caja').textContent).not.toContain('Mover');
+    fireEvent.click(casilla('Espada'));
+    expect(container.querySelector('.cx-acciones-barra .mover-barra-cuantos').textContent).toBe('1 elegido');
+    expect([...container.querySelectorAll('.cx-acciones-barra button')].map(b => b.textContent)).toEqual(['Cancelar', 'Mover', 'Quitar']);
+    fireEvent.click(screen.getAllByLabelText('Elegir todos')[0]);
+    expect(container.querySelector('.cx-acciones-barra .mover-barra-cuantos').textContent).toBe('2 elegidos');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(container.querySelector('.cx-acciones-barra')).toBe(null);
+  });
+
+  it('171. Quitar pregunta una vez por todos y los quita de la caja', async () => {
+    const { red } = servidor({ activa: false });
+    const { container } = caja();
+    fireEvent.click(casilla('Espada'));
+    fireEvent.click(casilla('Copa'));
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar' }));
+    expect(container.querySelector('.cx-acciones-barra .dialogo').textContent).toContain('¿Quitar 2 artículos de esta caja?');
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, quitar' }));
+    await waitFor(() => expect(acciones(red).filter(a => a === 'quitar')).toHaveLength(2));
+    await waitFor(() => expect(container.querySelector('.cx-tabla-caja tbody tr')).toBe(null));
+  });
+
+  it('172. en inventario la barra trae también ✓ Está, que marca lo elegido', async () => {
+    const { red } = servidor();
+    const { container } = caja({ revisionInicial: { activa: true, marcas: [], saltadas: [], presentes: [], yo: 'Espe' } });
+    fireEvent.click(casilla('Copa'));
+    expect([...container.querySelectorAll('.cx-acciones-barra button')].map(b => b.textContent)).toEqual(['Cancelar', 'Mover', 'Quitar', '✓ Está']);
+    fireEvent.click(screen.getByRole('button', { name: '✓ Está' }));
+    await waitFor(() => expect(red.some(l => l.cuerpo.accion === 'marcarRevision' && l.cuerpo.id === 3 && l.cuerpo.marcado)).toBe(true));
+    expect(container.textContent).toContain('Quedan 1 de 2');
+  });
+
+  it('173. Mover lleva a elegir unidades y caja de destino con lo ya elegido', () => {
+    servidor({ activa: false });
+    const { container } = caja();
+    fireEvent.click(casilla('Espada'));
+    fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
+    expect(container.querySelector('.cx-acciones-barra')).toBe(null);
+    expect(screen.getByLabelText('A qué caja')).toBeTruthy();
+    expect(container.querySelector('.mover-barra-cuantos').textContent).toBe('1 elegido');
+  });
+});
