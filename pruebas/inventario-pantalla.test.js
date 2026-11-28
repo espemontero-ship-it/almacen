@@ -195,6 +195,7 @@ describe('pantalla Inventario', () => {
 
   it('158. "Abrir inventario" deja elegir general, por tipo (con su volumen) o cajas sueltas, y lo abre', async () => {
     const red = redDeMentira(() => ({ ok: true, id: 1, cajas: 1 }));
+    window.scrollTo = vi.fn();
     render(<AbrirInventario idioma="es" tipos={TIPOS} cajas={CAJAS} />);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir inventario' }));
     fireEvent.click(screen.getByLabelText('Por tipo de caja'));
@@ -205,6 +206,10 @@ describe('pantalla Inventario', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir' }));
     await waitFor(() => expect(red).toHaveLength(1));
     expect(red[0].cuerpo).toEqual({ accion: 'abrirInventario', forma: 'cajas', letras: [], cajas: [2] });
+    // Abierto: el formulario se cierra (vuelve a salir solo el botón) y la pantalla sube arriba.
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Abrir' })).toBe(null));
+    expect(screen.getByRole('button', { name: 'Abrir inventario' })).toBeTruthy();
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it('158b. el volumen: junto a cada opción cajas, artículos y unidades; encima de Abrir, el total de lo elegido', () => {

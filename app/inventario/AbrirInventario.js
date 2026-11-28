@@ -51,6 +51,12 @@ export default function AbrirInventario({ idioma, tipos, cajas }) {
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || '');
+      // Abierto: el formulario se cierra y la pantalla sube arriba, donde sale el inventario recién abierto.
+      setAbierto(false);
+      setForma('general');
+      setLetras(new Set());
+      setElegidas(new Set());
+      window.scrollTo(0, 0);
       router.refresh();
     } catch (err) {
       setError(err.message || x.error);
