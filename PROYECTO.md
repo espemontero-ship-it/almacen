@@ -199,42 +199,73 @@ Cada fase se sube a prueba con dos listas: lo que se va a ver y dónde, y lo que
 
 ## Guía de diseño
 
-Es propia de esta app. La de punteo-trimestral no aplica, porque está pensada para tablas en la pantalla de un ordenador.
+Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está, medida pantalla a pantalla en el ordenador (1200 de ancho) y en el móvil (340 de ancho). Sustituye a las tres versiones anteriores.
 
-**Para quién y dónde:** voluntarios de pie en el almacén, con el móvil en una mano y a veces una caja en la otra.
+### Lo que decían las versiones anteriores y la web no hace (quitado de la guía; la web no se tocó)
+- Color de acento índigo `#4e4f74`: no hay índigo en ninguna parte; todo lo principal es negro.
+- Botones del móvil de 48 de alto: solo los formularios (Crear caja, Entrar) miden 48; el resto, entre 28 y 32.
+- Letra de 16 en todo el móvil: el texto normal es de 16, pero barra, botones, filtros y tablas van a 13.
+- "Lo que más se usa, en la mitad de abajo de la pantalla": los botones están arriba; solo la barra de Mover sale abajo.
+- "Un único tamaño de botón": hay varios (ver "Diferencias entre pantallas").
 
-- **Fondo blanco.** Sin tema oscuro.
-- **Letra**: la propia de cada móvil.
-- **Letra grande**, que se lea a un brazo de distancia.
-- **Contraste alto**: nada de grises claros para información importante.
-- **Todo lo que se toca** tiene como mínimo el tamaño de la yema de un dedo.
-- **Lo que se puede tocar se ve siempre como tal.** No hay nada que aparezca "al pasar el ratón".
-- **Lo que más se usa** queda al alcance del pulgar, en la mitad de abajo de la pantalla.
-- **El buscador** está siempre arriba y visible, en todas las pantallas.
-- **Listas**: una fila por artículo, sin recuadros ni tarjetas, separadas por una línea fina. En cada fila se ve la foto pequeña, el nombre y la cantidad. La foto se amplía al tocarla.
-- **Color**: un solo color de acento, índigo `#4e4f74` (de momento), y solo para lo principal. Nada más lleva color.
-- **"Roto"** se marca con texto en negrita, no con rojo.
-- **Borrar** siempre pide confirmación con una ventana propia de la app.
-- **Una sola forma de cada cosa**: un único tamaño de botón y siempre los mismos espacios de separación.
+### Base
 
-### Identidad visual del sitio: versión 3 (elegida el 2026-11-14)
+- **Fondo** blanco en todo. Sin tema oscuro.
+- **Letra**: la del sistema de cada aparato.
+- **Colores**: solo tres.
+  - Texto: casi negro `#1a1a1a`.
+  - Texto secundario (fechas, quién, "en total", títulos de columna): gris oscuro `#444444`.
+  - Bordes y líneas: gris claro `#d6d6d6`.
+- **Esquinas rectas** en todo: buscador, botones, desplegables, tarjetas.
+- **Bordes** de 1 px gris claro. Sin sombras ni fondos grises.
+- **Lo elegido** (ES/EN, Cuadrícula/Lista) y los botones principales (Buscar, Crear caja, Entrar): relleno negro con letra blanca.
+- **Negrita solo** en nombres de artículo, totales y rotas. El resto, grosor normal (también títulos, códigos de caja y nombres de quién hizo algo).
+- **Enlaces** como texto, sin subrayar. Excepción que hay hoy: en la ficha del artículo, los códigos de caja salen subrayados.
+- **"Roto"** se marca con negrita, no con rojo.
+- **Lo que se toca se ve siempre**; nada aparece al pasar el ratón.
 
-Elegida entre varias versiones para el ordenador. Es la identidad visual del sitio.
+### Tamaños
 
-- **Letra**: la del sistema, a 13 px en la barra de arriba y los filtros. **Sin negritas**: título, enlaces, rótulos, contador y botones con grosor normal.
-- **Bordes**: siempre finos (1 px) y gris claro (`#d6d6d6`). Nada de líneas gruesas.
-- **Esquinas rectas**: buscador, desplegables, botones, grupos de botones y tarjetas.
-- **Sin fondos grises ni sombreados**: todo sobre blanco.
-- **Lo elegido** (ES / EN, Cuadrícula / Lista) y el botón **Buscar**: relleno negro con letra blanca.
-- **Mismo alto** para buscador, Buscar, desplegables y grupos de botones: 34 px.
-- **Barra de arriba (forma G)**: una sola fila compacta con Almacén, el buscador, los enlaces como texto (sin subrayar y sin recuadro) y ES / EN.
-- **Tarjetas**: borde fino gris claro, sin fondo, esquinas rectas.
-- **Se aplica a todo el sitio**: móvil, ordenador y todas las pantallas (decisión suya, 2026-11-14). Donde choca con las reglas de arriba, mandan estas:
-  - **Sin morado**: todos los botones principales (Buscar, Guardar, Añadir, Entrar…) en negro. El color de acento pasa a ser negro.
-  - **Letra**: 16 en el móvil (más grande que en el ordenador, para leer en el almacén) y 13 en el ordenador.
-  - **Negrita solo** en nombres de artículo, totales y rotas. Todo lo demás, con grosor normal.
-  - **Botones en el móvil**: siguen del tamaño de un dedo (48 de alto), con el estilo de la versión 3.
-  - **Enlaces** como texto, sin subrayar.
+| | Ordenador | Móvil |
+|---|---|---|
+| Título de pantalla | 24 | 20 en Caja y Cajas; 24 en el resto |
+| Texto normal | 16 | 16 |
+| Barra de arriba (enlaces, buscador, botones) | 13 | 13 (buscador 16, "Almacén" 14) |
+| Buscador y Buscar, alto | 34 | 32 |
+| Filtros y desplegables, alto | 34 en el inicio; 28 en Caja y Cajas | 30 |
+| Botones de la caja (Añadir artículo, Mover, Hacer inventario), alto | 28 | 30 |
+| − y + de la caja | 22 | 28 |
+| Formularios (Crear caja, Entrar): campos y botón | 40 de alto, letra 16 | 48 de alto, letra 16 |
+| Títulos de columna | 12–14, gris | 11–13, gris |
+
+### Estructura
+
+- **Barra de arriba, ordenador**: una fila con Almacén, el buscador con Buscar, los enlaces Artículos · Cajas · Inventario · Historial · Usuarios · Salir (como texto) y ES / EN.
+- **Barra de arriba, móvil**: una fila con Almacén, el buscador, Buscar y "Menú ▾". El menú abre Artículos, Cajas, Inventario, Historial, Salir y ES / EN, en filas de 38.
+- **Inicio y búsqueda, móvil**: debajo de la barra, una fila con Filtros ▾, Añadir artículo, Añadir caja y Cuadrícula / Lista (▦ ☰).
+- **Inicio, ordenador**: filtros Etiqueta, Estado y Con foto; Añadir artículo y Añadir caja; Cuadrícula / Lista.
+
+### Componentes
+
+- **Tarjeta de artículo** (inicio, búsqueda, catálogo): borde fino, sin fondo, foto arriba con la cámara en la esquina, nombre en negrita, debajo "N en total · cajas" a 12 en gris con el número en negrita. En el móvil sin la etiqueta de categoría.
+  - Por fila: 8 en el ordenador, 3 en el móvil. Separación de 10 en el ordenador y 8 en el móvil.
+- **Lista** (inicio y caja): una fila por artículo con foto pequeña, separadas por una línea fina.
+- **Tabla de Cajas**: títulos que ordenan al tocarlos (▲ ▼); en cada fila, código, artículos, unidades, revisada, llenado y ✕. En el móvil, "Art." y "Ud.".
+- **Caja**: Total y Rotas con − número +; comentario en una línea; ✕ para quitar.
+- **Historial**: cada cambio en dos líneas; arriba qué pasó (16, negro), debajo quién y cuándo (15, gris).
+- **Borrar o quitar**: siempre con una ventana de confirmación propia de la app.
+
+### Diferencias entre pantallas (están así hoy; se quedan mientras no digas otra cosa)
+
+- Altos de botón distintos: 34 (inicio, barra), 33 (ES/EN), 30 (botones de la caja en el móvil), 28 (botones de la caja en el ordenador, desplegables de Cajas), 23 (números libres en Crear caja, ordenador).
+- Letra de las filas de Cajas: 16 en el ordenador, 13 en el móvil.
+- Título: 20 en Caja y Cajas en el móvil, 24 en el resto.
+- Formularios más altos que el resto (40 / 48).
+- Códigos de caja subrayados solo en la ficha del artículo.
+
+### No medido
+
+- Usuarios (la cuenta de prueba no es de administración), Recuperar contraseña, Inventario con uno abierto (ahora no hay ninguno), el catálogo de "Añadir artículo" y las ventanas de confirmación.
 
 ## Qué falta (para recordárselo cuando pregunte)
 
@@ -274,7 +305,7 @@ Elegida entre varias versiones para el ordenador. Es la identidad visual del sit
   - **Lo que se hizo mal y se borró:** se construyeron todas las pantallas y las dos formas de marcar sin enseñarle ninguna, con datos de prueba y cambios de tamaño que no pidió; se borró todo.
   - **Forma de trabajo:** una pantalla cada vez; preguntar qué lleva y cómo se usa, describirla, hacerla con su sí, enseñarla en el panel y seguir.
 - **Diseño (aparcado el 2026-11-15, para otro momento).**
-  - **Guía única:** la guía de diseño tiene tres versiones que se contradicen (la primera con índigo y botones de 48; la versión 3 en negro; lo de la web). Hay que dejar una sola guía completa, que describa la web aprobada sin inventar nada: colores, letra, espacios y estructura, cada componente con sus estados, qué lleva cada pantalla, textos y lo que no se hace. Ella la lee antes de que entre en PROYECTO.md.
+  - **Guía única:** hecha el 2026-11-28 (ver "Guía de diseño"). Sin medir todavía: Usuarios, Recuperar contraseña, Inventario con uno abierto, el catálogo de "Añadir artículo" y las ventanas de confirmación.
   - **Medidas:** ya se midió la web aprobada en ordenador y móvil (tamaños de letra y altos de cada elemento por pantalla); en el ordenador se midieron también colores, espacios y componentes. Falta el móvil completo.
   - **Lo que salió mal hoy:** se intentó igualar todas las pantallas al inicio con reglas que afectaban a varias pantallas a la vez; se miraron solo números y se subió; la caja quedó descuadrada al editar y se deshizo. Hay diferencias de tamaño entre pantallas (el comentario de la caja más pequeño, los formularios más altos…) que se quedan como están mientras ella no pida cambiarlas.
   - **Prueba de diseño:** se probó una prueba automática con un navegador de verdad (Playwright) que mide tamaños; se quitó con la vuelta atrás. Si se recupera, tiene que comprobar también que nada se descuadra, no solo los tamaños.
@@ -430,5 +461,7 @@ Elegida entre varias versiones para el ordenador. Es la identidad visual del sit
 - Cajas en el móvil (decidido con ella): mismos tamaños que Inventario (filas de 35, letra 13, llenado y ✕ de 28); "171 cajas" a la derecha del título; filtros en una línea: "Tipo [▾]" y "Revisión [▾]" (Todas · Nunca revisadas · Sin revisar desde…, que muestra la fecha); quitada la casilla "Sin revisar" (ahora es "Nunca revisadas"), también en el ordenador; columna "Revisada" con la fecha también en el móvil, ordenable. "Artículos" y "Unidades" salen cortados en el móvil: pendiente de que ella diga si "Art." y "Ud.".
 - Cajas en el móvil (decidido por ella): los títulos "Art." y "Ud." en lugar de "Artículos" y "Unidades", que salían cortados; en el ordenador siguen enteros.
 - Los 9 artículos sin traducir: quitados de lo pendiente por decisión suya; no se vuelven a sacar.
-- Guía de diseño (pedido por ella): una sola guía, sacada midiendo la web tal como está hoy; está en guia-diseno-propuesta.md para que la lea, y no entra en este documento hasta que diga.
+- Guía de diseño (pedido por ella): una sola guía, sacada midiendo la web tal como está hoy; la leyó en guia-diseno-propuesta.md.
 - Subido: "Art." y "Ud." en Cajas en el móvil.
+- Guía de diseño: aprobada por ella; sustituye a las tres versiones anteriores en este documento.
+- Subido: guía de diseño única.
