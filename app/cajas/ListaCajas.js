@@ -22,11 +22,11 @@ const CLAVES = {
 const T = {
   es: {
     tipo: 'Tipo de caja', revision: 'Revisión', todas: 'Todas', nuncaRevisadas: 'Nunca revisadas', sinRevisarDesde: 'Sin revisar desde…', nCajas: n => `${n} ${n === 1 ? 'caja' : 'cajas'}`,
-    caja: 'Caja', articulos: 'Artículos', unidades: 'Unidades', articulosCorto: 'Art.', unidadesCorto: 'Ud.', revisada: 'Revisada', llenado: 'Llenado', revisadaEl: d => `Revisada el ${d}`,
+    caja: 'Caja', articulos: 'Artículos', unidades: 'Unidades', articulosCorto: 'Art.', unidadesCorto: 'Ud.', revisada: 'Revisada', llenado: 'Llenado', revisadaEl: d => `Revisada el ${d}`, borradas: 'Cajas borradas',
   },
   en: {
     tipo: 'Box type', revision: 'Check', todas: 'All', nuncaRevisadas: 'Never checked', sinRevisarDesde: 'Not checked since…', nCajas: n => `${n} ${n === 1 ? 'box' : 'boxes'}`,
-    caja: 'Box', articulos: 'Items', unidades: 'Units', articulosCorto: 'Items', unidadesCorto: 'Units', revisada: 'Checked', llenado: 'Fill', revisadaEl: d => `Checked on ${d}`,
+    caja: 'Box', articulos: 'Items', unidades: 'Units', articulosCorto: 'Items', unidadesCorto: 'Units', revisada: 'Checked', llenado: 'Fill', revisadaEl: d => `Checked on ${d}`, borradas: 'Deleted boxes',
   },
 };
 
@@ -82,6 +82,7 @@ export default function ListaCajas({ cajas, idioma, puedeEditar }) {
           <input type="date" value={desde} onChange={e => setDesde(e.target.value)} className="cajas-fecha" aria-label={x.sinRevisarDesde} />
         )}
         <span className="esc-gris cajas-contador">{x.nCajas(visibles.length)}</span>
+        {puedeEditar && <Link href="/cajas-borradas" className="boton-secundario cajas-boton-borradas">{x.borradas}</Link>}
       </div>
       <ul className={puedeEditar ? 'lista-cajas cajas-tabla cajas-tabla-edicion' : 'lista-cajas cajas-tabla'}>
         <li className="cajas-cab">

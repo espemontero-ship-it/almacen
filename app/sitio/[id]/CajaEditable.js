@@ -853,7 +853,7 @@ function AccionesBarra({ idioma, n, revisando, alCancelar, alMover, alQuitar, al
   );
 }
 
-export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, soloVer = false, codigo = '', llenado = null, titulo = null, resumen = '', revisionInicial = null, infoCorta = '', cambiarCodigo = null }) {
+export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, soloVer = false, codigo = '', llenado = null, titulo = null, resumen = '', revisionInicial = null, infoCorta = '' }) {
   const router = useRouter();
   const en = idioma === 'en';
   const r = R[en ? 'en' : 'es'];
@@ -1102,7 +1102,7 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
             </span>
           </span>
         )}
-        {!soloVer && <span className="cx-borrar-caja">{cambiarCodigo}<BorrarCaja sitioId={sitioId} codigo={codigo} idioma={idioma} alBorrar="/cajas" conTexto /></span>}
+        {!soloVer && <span className="cx-borrar-caja"><BorrarCaja sitioId={sitioId} codigo={codigo} idioma={idioma} alBorrar="/cajas" conTexto /></span>}
       </div>
       {!soloVer && revisando && presentes.length > 0 && <p className="inv-tambien cx-leyenda-caja">{r.tambien(unirNombres(presentes, en))}</p>}
       {!soloVer && terminada && <p className="inv-leyenda cx-leyenda-caja">{r.hecha}</p>}

@@ -9,7 +9,7 @@ const T = {
   en: { boton: 'Change code', titulo: c => `Change the code of ${c}`, letra: 'Box type', numero: 'Number', libres: 'Free numbers:', guardar: 'Save', cancelar: 'Cancel', error: 'Could not be changed.' },
 };
 
-// Cambiar el código de la caja (quien edita), con la misma lógica que "Crear caja": tipo, número (propone el
+// Lápiz ✎ junto al nombre de la caja (pedido por ella, en lugar del botón "Cambiar código"). Cambiar el código de la caja (quien edita), con la misma lógica que "Crear caja": tipo, número (propone el
 // siguiente libre de ese tipo) y los números libres para tocar uno. No deja poner el código de otra caja; si es el de
 // una caja borrada, esa pasa a llamarse "borrada<código>-<día><mes>".
 export default function CambiarCodigo({ sitioId, codigo, letraActual, letras, siguientes, libres = {}, idioma }) {
@@ -52,7 +52,7 @@ export default function CambiarCodigo({ sitioId, codigo, letraActual, letras, si
 
   return (
     <>
-      <button type="button" className="boton-secundario" onClick={abrir}>{x.boton}</button>
+      <button type="button" className="cx-editar-codigo" aria-label={x.boton} title={x.boton} onClick={abrir}>✎</button>
       {abierto && (
         <div className="dialogo-fondo" role="dialog" aria-modal="true">
           <form className="dialogo formulario cambiar-codigo" onSubmit={guardar}>

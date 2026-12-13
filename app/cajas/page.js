@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import Cabecera from '../components/Cabecera';
 import ListaCajas from './ListaCajas';
 import { idiomaActual } from '../../lib/idioma';
@@ -22,11 +21,6 @@ export default async function Cajas() {
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido">
         <h1 className="sitio-titulo">{t.cajasTitulo}</h1>
-        {puedeEditar && (
-          <p className="enlace-cajas-borradas">
-            <Link href="/cajas-borradas" className="enlace-volver">{idioma === 'en' ? 'Deleted boxes' : 'Cajas borradas'}</Link>
-          </p>
-        )}
         <ListaCajas
           cajas={cajas.map(c => ({ ...c, revisada: c.revisada ? new Date(c.revisada).toISOString() : null }))}
           idioma={idioma}

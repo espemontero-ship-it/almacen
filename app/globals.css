@@ -2089,7 +2089,18 @@ html body .inv-caja-botones .inv-aspa { width: 28px; height: 28px; }
   html body .cajas-tabla .cajas-cab .solo-movil-linea { display: inline; }
 }
 
-/* Caja: "Cambiar código" junto a "Borrar caja"; Cajas: enlace a "Cajas borradas" debajo del título. */
-html body .cx-borrar-caja { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+/* Caja: lápiz ✎ junto al nombre para cambiar el código (ventana como "Crear caja"). */
 html body .cambiar-codigo { max-width: 360px; }
-html body .enlace-cajas-borradas { margin: 0 0 12px; }
+html body .cx-editar-codigo { margin-left: 8px; padding: 0 4px; border: 0; background: none; color: var(--secundario); font: inherit; font-size: 0.8em; font-weight: 400; line-height: 1; cursor: pointer; vertical-align: baseline; }
+html body .cx-editar-codigo:hover { color: var(--texto); }
+/* Cajas: botón pequeño "Cajas borradas" al final de la fila de filtros. */
+html body .esc.esc.cajas-filtros .cajas-boton-borradas { height: 30px; min-height: 30px; padding: 0 10px; font-size: 13px; font-weight: 400; display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+/* Cajas borradas: tabla como la de Cajas. Caja · Artículos · Unidades · Borrada el · Por · Recuperar. */
+html body .cajas-tabla.cajas-tabla-borradas > li { grid-template-columns: minmax(0, 1fr) 72px 72px 100px 120px 96px; gap: 12px; }
+html body .cajas-tabla-borradas .borradas-quien { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height: 28px; padding: 0 8px; font-size: 13px; margin: 0; }
+@media (min-width: 900px) { html body .cajas-tabla.cajas-tabla-borradas { max-width: 860px; } }
+@media (max-width: 899px) {
+  html body .cajas-tabla.cajas-tabla-borradas > li { grid-template-columns: minmax(0, 1fr) 34px 34px 50px 60px 78px; gap: 6px; }
+  html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height: 28px; padding: 0 4px; font-size: 12px; }
+}
