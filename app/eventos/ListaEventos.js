@@ -85,6 +85,8 @@ function DobleClic({ valor, puedeEditar, onGuardar, className }) {
   );
 }
 
+// Fila como las de Cajas: nombre (al pulsarlo se despliegan las zonas debajo; doble clic lo cambia),
+// Estado en un desplegable como el de Llenado, y el aspa ✕ para borrar, con confirmación.
 function Evento({ e, x, esAdmin, alCambiar, setError }) {
   const [abierto, setAbierto] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
@@ -97,29 +99,37 @@ function Evento({ e, x, esAdmin, alCambiar, setError }) {
 
   return (
     <li className="lista-cajas-fila ev-fila">
-      <span className="ev-celda-nombre">
-        <button type="button" className="ev-flecha" aria-expanded={abierto} aria-label={x.abrir(e.nombre)} onClick={() => setAbierto(!abierto)}>
-          {abierto ? '▾' : '▸'}
-        </button>
+      <span
+        role="button"
+        tabIndex={0}
+        className="lista-cajas-nombre ev-abrir"
+        aria-expanded={abierto}
+        aria-label={x.abrir(e.nombre)}
+        onClick={() => setAbierto(!abierto)}
+        onKeyDown={ev => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); setAbierto(!abierto); } }}
+      >
         <DobleClic valor={e.nombre} puedeEditar={esAdmin} className="ev-nombre" onGuardar={nombre => accion({ accion: 'renombrarEvento', id: e.id, nombre })} />
       </span>
       {esAdmin ? (
-        <span className="esc ev-estado">
-          <span className="esc-vistas" role="group" aria-label={x.estado}>
-            {['activo', 'antiguo'].map(v => (
-              <button key={v} type="button" aria-pressed={e.estado === v} className={e.estado === v ? 'esc-vista-activa' : ''} onClick={() => e.estado !== v && accion({ accion: 'estado', id: e.id, estado: v })}>
-                {x[v]}
-              </button>
-            ))}
+        <>
+          <span>
+            <div className="esc llenado">
+              <span className="esc-filtros llenado-selector">
+                <select aria-label={x.estado} value={e.estado} onChange={ev => accion({ accion: 'estado', id: e.id, estado: ev.target.value })}>
+                  <option value="activo">{x.activo}</option>
+                  <option value="antiguo">{x.antiguo}</option>
+                </select>
+              </span>
+            </div>
           </span>
-        </span>
+          <span><button type="button" className="inv-aspa" aria-label={x.borrar} title={x.borrar} onClick={() => setConfirmar(true)}>✕</button></span>
+        </>
       ) : (
-        <span className="ev-gris">{x[e.estado]}</span>
+        <span className="lista-cajas-llenado">{x[e.estado]}</span>
       )}
-      {esAdmin && <span><button type="button" className="cx-quitar ev-borrar" onClick={() => setConfirmar(true)}>{x.borrar}</button></span>}
       {abierto && (
         <div className="ev-zonas">
-          {e.zonas.length === 0 && <p className="ev-gris">{x.sinZonas}</p>}
+          {e.zonas.length === 0 && <p className="lista-cajas-llenado">{x.sinZonas}</p>}
           {e.zonas.length > 0 && (
             <ul className="ev-zonas-lista">
               {e.zonas.map(z => (
@@ -132,7 +142,7 @@ function Evento({ e, x, esAdmin, alCambiar, setError }) {
           )}
           {esAdmin && (
             <form
-              className="esc ev-form"
+              className="esc esc-filtros cajas-filtros"
               onSubmit={async ev => {
                 ev.preventDefault();
                 if (!zonaNueva.trim()) return;
@@ -140,8 +150,8 @@ function Evento({ e, x, esAdmin, alCambiar, setError }) {
                 setZonaNueva('');
               }}
             >
-              <input className="ev-campo" value={zonaNueva} onChange={ev => setZonaNueva(ev.target.value)} placeholder={x.zonaNueva} aria-label={x.zonaNueva} />
-              <button type="submit" className="ev-boton">{x.anadirZona}</button>
+              <input className="cajas-fecha" value={zonaNueva} onChange={ev => setZonaNueva(ev.target.value)} placeholder={x.zonaNueva} aria-label={x.zonaNueva} />
+              <button type="submit" className="boton-secundario cajas-boton-borradas">{x.anadirZona}</button>
             </form>
           )}
         </div>
@@ -182,37 +192,34 @@ export default function ListaEventos({ eventos, borrados, idioma, esAdmin }) {
   }
 
   return (
-    <div className="ev">
-      <h1 className="sitio-titulo">{x.titulo}</h1>
-      <div className="esc">
-        <div className="esc-filtros ev-filtros">
-          <label>
-            {x.estado}
-            <select value={estado} onChange={e => setEstado(e.target.value)}>
-              <option value="activo">{x.activos}</option>
-              <option value="antiguo">{x.antiguos}</option>
-              <option value="todos">{x.todos}</option>
-            </select>
-          </label>
-          <label>
-            {x.buscar}
-            <input className="ev-campo" type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
-          </label>
-        </div>
+    <>
+      <div className="esc esc-filtros cajas-filtros">
+        <label>
+          {x.estado}
+          <select value={estado} onChange={e => setEstado(e.target.value)}>
+            <option value="activo">{x.activos}</option>
+            <option value="antiguo">{x.antiguos}</option>
+            <option value="todos">{x.todos}</option>
+          </select>
+        </label>
+        <label>
+          {x.buscar}
+          <input className="cajas-fecha" type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+        </label>
       </div>
       {esAdmin && (
-        <form className="esc ev-form" onSubmit={crear}>
-          <input className="ev-campo" value={nuevo} onChange={e => setNuevo(e.target.value)} placeholder={x.nombreNuevo} aria-label={x.nombreNuevo} />
-          <button type="submit" className="ev-boton">{x.crear}</button>
+        <form className="esc esc-filtros cajas-filtros" onSubmit={crear}>
+          <input className="cajas-fecha" value={nuevo} onChange={e => setNuevo(e.target.value)} placeholder={x.nombreNuevo} aria-label={x.nombreNuevo} />
+          <button type="submit" className="boton-secundario cajas-boton-borradas">{x.crear}</button>
         </form>
       )}
       {error && <p className="error">{error}</p>}
       {visibles.length === 0 ? (
         <p className="aviso">{x.vacio}</p>
       ) : (
-        <ul className={`lista-cajas cajas-tabla ev-lista ev-tabla${esAdmin ? '' : ' ev-tabla-consulta'}`}>
+        <ul className={esAdmin ? 'lista-cajas cajas-tabla cajas-tabla-edicion ev-lista ev-tabla' : 'lista-cajas cajas-tabla ev-lista ev-tabla'}>
           <li className="cajas-cab">
-            <span className="ev-cab-nombre">{titulo('evento', x.evento)}</span>
+            <span>{titulo('evento', x.evento)}</span>
             <span>{titulo('estado', x.estado)}</span>
             {esAdmin && <span />}
           </li>
@@ -222,20 +229,20 @@ export default function ListaEventos({ eventos, borrados, idioma, esAdmin }) {
       {esAdmin && borrados.length > 0 && (
         <section className="ev-borrados">
           <h2 className="ev-titulo">{x.borrados}</h2>
-          <ul className="ev-lista">
+          <ul className="lista-cajas cajas-tabla ev-lista ev-tabla">
             {borrados.map(b => (
-              <li key={b.id} className="ev-fila">
-                <div className="ev-fila-cab">
-                  <span className="ev-nombre">{b.nombre}</span>
-                  <button type="button" className="cx-quitar" onClick={async () => { setError(''); try { await enviar({ accion: 'recuperarEvento', id: b.id }); alCambiar(); } catch (err) { setError(err.message || x.error); } }}>
+              <li key={b.id} className="lista-cajas-fila ev-fila">
+                <span className="lista-cajas-nombre ev-nombre">{b.nombre}</span>
+                <span>
+                  <button type="button" className="boton-secundario historial-recuperar" onClick={async () => { setError(''); try { await enviar({ accion: 'recuperarEvento', id: b.id }); alCambiar(); } catch (err) { setError(err.message || x.error); } }}>
                     {x.recuperar}
                   </button>
-                </div>
+                </span>
               </li>
             ))}
           </ul>
         </section>
       )}
-    </div>
+    </>
   );
 }

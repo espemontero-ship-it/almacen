@@ -2104,59 +2104,18 @@ html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height:
   html body .cajas-tabla.cajas-tabla-borradas > li { grid-template-columns: minmax(0, 1fr) 34px 34px 50px 60px 78px; gap: 6px; }
   html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height: 28px; padding: 0 4px; font-size: 12px; }
 }
-/* Eventos: botón del inicio y lista de eventos. La lista usa la misma estructura que el inicio (sin reducir):
-   letra 13 px y controles de 34 px en el ordenador; 16 px y 44 px en el móvil. */
-html body .esc.esc .ev-boton { display: inline-flex; align-items: center; height: 34px; min-height: 0; padding: 0 12px; border: var(--cb); border-radius: var(--cr); background: var(--fondo); color: var(--texto); font: inherit; font-size: 13px; font-weight: 400; text-decoration: none; cursor: pointer; white-space: nowrap; width: auto; }
-html body .esc.esc .ev-campo { height: 34px; min-height: 0; padding: 0 8px; border: var(--cb); border-radius: var(--cr); background: var(--fondo); font: inherit; font-size: 13px; width: 200px; }
-html body .esc.esc .ev { font-size: 13px; }
-html body .esc.esc .ev .sitio-titulo { font-size: 20px; margin: 0 0 12px; padding: 0; }
-.ev-form { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; }
-.ev-zonas .ev-form { margin: 0; }
-.ev-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
-.ev-fila { border-bottom: 1px solid var(--linea); }
-.ev-fila-cab { display: flex; align-items: center; gap: 12px; min-height: 42px; }
-html body .esc.esc .ev-flecha { border: none; background: none; padding: 0; width: 34px; height: 34px; min-height: 0; font: inherit; color: var(--texto); cursor: pointer; }
-html body .esc.esc .ev .ev-nombre { flex: 1 1 auto; min-width: 0; font-weight: 400 !important; }
-.ev-estado { display: inline-flex; }
-html body .esc.esc .ev .cx-quitar { font-size: 13px; padding: 0 4px; height: 34px; }
-.ev-gris { color: var(--secundario); margin: 0; }
-.ev-zonas { padding: 0 0 10px 46px; display: flex; flex-direction: column; gap: 4px; }
+/* Eventos: la tabla de Cajas tal cual (pedido por ella). Columnas: Evento · Estado · ✕ (✕ solo administración).
+   Al pulsar el nombre, las zonas se despliegan debajo de la fila. */
+.cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 100px; }
+.cajas-tabla.cajas-tabla-edicion.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 100px 26px; }
+.ev-abrir { cursor: pointer; }
+.ev-zonas { grid-column: 1 / -1; padding: 0 0 8px 16px; display: flex; flex-direction: column; gap: 4px; }
 .ev-zonas-lista { list-style: none; margin: 0; padding: 0; }
-.ev-zona { display: flex; align-items: center; gap: 12px; min-height: 34px; }
-.ev-titulo { font-size: 13px; font-weight: 400; margin: 24px 0 8px; color: var(--secundario); }
+.lista-cajas .ev-zonas-lista li { border-bottom: 0; }
+.ev-zona { display: flex; align-items: center; gap: 12px; min-height: 30px; }
+.ev-zonas .cajas-filtros { margin: 0; }
+.ev-titulo { font-size: 0.875em; font-weight: 400; margin: 24px 0 8px; color: var(--secundario); }
 @media (max-width: 899px) {
-  html body .esc.esc .ev-boton, html body .esc.esc .ev-campo { height: 44px; font-size: 16px; }
-  html body .esc.esc .ev { font-size: 16px; }
-  html body .esc.esc .ev .esc-filtros.ev-filtros { flex-wrap: wrap; gap: 8px; }
-  html body .esc.esc .ev .esc-filtros.ev-filtros label { flex-direction: row; align-items: center; gap: 6px; font-size: 16px; flex: 1 1 140px; min-width: 0; }
-  html body .esc.esc .ev .esc-filtros.ev-filtros select, html body .esc.esc .ev .esc-filtros.ev-filtros .ev-campo { flex: 1 1 auto; min-width: 0; width: auto; }
-  .ev-form .ev-campo { flex: 1 1 auto; }
-  html body .esc.esc .ev-estado .esc-vistas { height: 44px; }
-  html body .esc.esc .ev-estado .esc-vistas button { font-size: 16px; }
-  html body .esc.esc .ev-flecha { width: 44px; height: 44px; }
-  html body .esc.esc .ev .cx-quitar { font-size: 16px; height: 44px; }
-  .ev-fila-cab { min-height: 52px; gap: 8px; }
-  .ev-zonas { padding-left: 52px; }
-  .ev-zona { min-height: 44px; }
-  .ev-titulo { font-size: 16px; }
-}
-/* En el móvil, la lista de eventos con la misma letra que los controles del inicio (Filtros, desplegables: 15 px). */
-@media (max-width: 899px) {
-  html body .esc.esc .ev, html body .esc.esc .ev .ev-boton, html body .esc.esc .ev .ev-campo,
-  html body .esc.esc .ev .esc-filtros.ev-filtros label, html body .esc.esc .ev .esc-filtros.ev-filtros select,
-  html body .esc.esc .ev-estado .esc-vistas button, html body .esc.esc .ev .cx-quitar, html body .esc.esc .ev .ev-titulo { font-size: 15px; }
-}
-
-/* Eventos: tabla como la de Cajas (Evento · Estado · Borrar), títulos que ordenan; las zonas se despliegan debajo de la fila. */
-html body .cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 180px 80px; gap: 12px; }
-html body .cajas-tabla.ev-tabla.ev-tabla-consulta > li { grid-template-columns: minmax(0, 1fr) 100px; }
-html body .ev-tabla .lista-cajas-fila { min-height: 42px; }
-html body .ev-tabla .ev-celda-nombre { display: flex; align-items: center; min-width: 0; }
-html body .ev-tabla .cajas-cab .ev-cab-nombre { padding-left: 34px; }
-html body .ev-tabla .ev-zonas { grid-column: 1 / -1; }
-@media (max-width: 899px) {
-  html body .cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 150px 64px; gap: 6px; }
-  html body .cajas-tabla.ev-tabla.ev-tabla-consulta > li { grid-template-columns: minmax(0, 1fr) 80px; }
-  html body .ev-tabla .lista-cajas-fila { min-height: 52px; }
-  html body .ev-tabla .cajas-cab .ev-cab-nombre { padding-left: 44px; }
+  html body .cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 80px; gap: 6px; }
+  html body .cajas-tabla.cajas-tabla-edicion.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 80px 28px; gap: 6px; }
 }

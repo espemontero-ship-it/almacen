@@ -16,11 +16,10 @@ export default async function Eventos() {
   return (
     <>
       <Cabecera volver idioma={idioma} />
-      <div className="esc">
-        <main className="esc-main">
-          <ListaEventos eventos={eventos} borrados={borrados} idioma={idioma} esAdmin={esAdmin} />
-        </main>
-      </div>
+      <main className="contenido reducido">
+        <h1 className="sitio-titulo">{idioma === 'en' ? 'Events' : 'Eventos'}</h1>
+        <ListaEventos eventos={eventos} borrados={borrados} idioma={idioma} esAdmin={esAdmin} />
+      </main>
     </>
   );
 }

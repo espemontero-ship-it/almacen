@@ -84,12 +84,12 @@ describe('lista de eventos', () => {
     expect(red).toHaveLength(1);
   });
 
-  it('106. cambia el estado con un clic', async () => {
+  it('106. cambia el estado con el desplegable, como el llenado en Cajas', async () => {
     const red = redDeMentira();
     const { container } = render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin />);
-    const fila = container.querySelector('.ev-fila');
-    expect(within(fila).getByRole('button', { name: 'Activo' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(within(fila).getByRole('button', { name: 'Antiguo' }));
+    const fila = container.querySelector('.ev-tabla > .ev-fila');
+    expect(within(fila).getByLabelText('Estado').value).toBe('activo');
+    fireEvent.change(within(fila).getByLabelText('Estado'), { target: { value: 'antiguo' } });
     await waitFor(() => expect(red).toHaveLength(1));
     expect(red[0].cuerpo).toEqual({ accion: 'estado', id: 1, estado: 'antiguo' });
   });
@@ -97,7 +97,7 @@ describe('lista de eventos', () => {
   it('107. Borrar pide confirmación; con "No" no borra; con "Sí, borrar" sí', async () => {
     const red = redDeMentira();
     const { container } = render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin />);
-    const fila = container.querySelector('.ev-fila');
+    const fila = container.querySelector('.ev-tabla > .ev-fila');
     fireEvent.click(within(fila).getByRole('button', { name: 'Borrar' }));
     expect(screen.getByText('¿Borrar «Feria de Cuenca»? Se podrá recuperar durante 30 días.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'No' }));
