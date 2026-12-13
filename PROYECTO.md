@@ -497,3 +497,5 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Preparar lista: ya no deja asignar indefinidamente. Lo asignado en todos los eventos activos se descuenta (decidido por ella); un evento antiguo deja de contar. Columnas (pedido por ella): casilla · Artículo · Total · Disponibles · Cuántos · Zona · Estado · Etiquetas; quitada la columna Cajas ("me da igual"), con ella se va el texto del reparto entre cajas (el reparto se sigue viendo con ▸). Con 0 disponibles la fila no se puede marcar.
 - Pruebas: 135 (nueva: no se asigna dos veces lo mismo).
 - Subido: Disponibles y nuevo orden de columnas en Preparar lista.
+- Preparar lista: columna Caja en todas las filas, después de Artículo (pedido por ella: "ahora sí tiene sentido"). Al desplegar, cada fila de caja dice "Artículo · caja L1" en gris y con sangría (antes el código de la caja se mezclaba con los nombres). Cada caja desplegada tiene su propia Zona (pedido por ella: "mandar cosas de cada caja a zonas específicas"); si se deja vacía, va a la zona del artículo.
+- Subido: columna Caja y zona por caja en Preparar lista.

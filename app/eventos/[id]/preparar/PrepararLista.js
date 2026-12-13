@@ -13,6 +13,7 @@ import { useOrden } from '../../../components/Ordenar';
 // Abajo: «N elegidos · Zona · Asignar».
 const CLAVES = {
   articulo: g => `${g.nombre} ${g.ordenTalla}`,
+  caja: g => g.textoCajas,
   total: g => g.total,
   disponibles: g => g.libre,
   estado: g => g.rotos,
@@ -71,14 +72,14 @@ const X = {
     elegidos: n => `${n} ${n === 1 ? 'elegido' : 'elegidos'}`, cancelar: 'Cancelar', asignar: 'Asignar', elegirTodos: 'Elegir todos',
     elegir: n => `Elegir ${n}`, ponerZona: 'Zona para los elegidos', faltaCuantos: 'Falta «Cuántos» en alguna fila elegida.',
     hecho: n => `${n} ${n === 1 ? 'línea asignada' : 'líneas asignadas'}.`, error: 'No se ha podido asignar.', sinZonas: 'Este evento no tiene zonas todavía.',
-    deCaja: (n, c) => `${n} de ${c}`, disponibles: 'Disponibles',
+    deCaja: (n, c) => `${n} de ${c}`, disponibles: 'Disponibles', caja: 'Caja', cajaMin: 'caja',
   },
   en: {
     titulo: n => `Prepare list · ${n}`, volver: '‹ Back to the event', cuantos: 'How many', zona: 'Area', sinZona: '—',
     elegidos: n => `${n} chosen`, cancelar: 'Cancel', asignar: 'Assign', elegirTodos: 'Choose all',
     elegir: n => `Choose ${n}`, ponerZona: 'Area for the chosen', faltaCuantos: '“How many” is missing in a chosen row.',
     hecho: n => `${n} ${n === 1 ? 'line assigned' : 'lines assigned'}.`, error: 'Could not be assigned.', sinZonas: 'This event has no areas yet.',
-    deCaja: (n, c) => `${n} from ${c}`, disponibles: 'Available',
+    deCaja: (n, c) => `${n} from ${c}`, disponibles: 'Available', caja: 'Box', cajaMin: 'box',
   },
 };
 
@@ -161,8 +162,12 @@ export default function PrepararLista({ evento, filas, idioma }) {
       const r = reparto(g);
       const suma = [...r.values()].reduce((a, b) => a + b, 0);
       if (suma < 1) { setError(x.faltaCuantos); return; }
-      const zonaId = valor(g).zona ? Number(valor(g).zona) : null;
-      for (const [fila, n] of r) if (n > 0) lineas.push({ contenidoId: fila, cantidad: n, zonaId });
+      // Cada caja puede ir a su propia zona (pedido por ella); si no se elige, va a la zona del artículo.
+      const zonasCaja = valor(g).zonasCaja || {};
+      for (const [fila, n] of r) {
+        const z = zonasCaja[fila] || valor(g).zona;
+        if (n > 0) lineas.push({ contenidoId: fila, cantidad: n, zonaId: z ? Number(z) : null });
+      }
     }
     setEnviando(true);
     try {
@@ -216,6 +221,7 @@ export default function PrepararLista({ evento, filas, idioma }) {
             <tr>
               <th className="esc-c-foto"><input type="checkbox" className="cx-mover-casilla" aria-label={x.elegirTodos} checked={todosElegidos} onChange={e => marcar(ordenados, e.target.checked)} /></th>
               <th>{titulo('articulo', t.articulo)}</th>
+              <th>{titulo('caja', x.caja)}</th>
               <th className="esc-num">{titulo('total', t.total)}</th>
               <th className="esc-num">{titulo('disponibles', x.disponibles)}</th>
               <th className="esc-num">{x.cuantos}</th>
@@ -245,6 +251,7 @@ export default function PrepararLista({ evento, filas, idioma }) {
                       <span className="esc-nombre">{g.nombre}</span>
                       {g.talla && <span className="esc-sub">{t.talla} {g.talla}</span>}
                     </td>
+                    <td className="esc-gris">{g.textoCajas}</td>
                     <td className="esc-num"><strong>{g.total}</strong></td>
                     <td className="esc-num">{g.libre}</td>
                     <td className="esc-num" onClick={e => e.stopPropagation()}>
@@ -264,14 +271,21 @@ export default function PrepararLista({ evento, filas, idioma }) {
                   {varias && abierto && g.cajas.map(c => (
                     <tr key={c.fila} className="pl-subfila">
                       <td className="esc-c-foto" />
-                      <td><span className="esc-flecha" /><strong>{c.texto}</strong></td>
+                      <td className="pl-subnombre">{g.nombre}{g.talla ? ` · ${t.talla} ${g.talla}` : ''} · {x.cajaMin} {c.texto}</td>
+                      <td>{c.texto}</td>
                       <td className="esc-num">{c.cantidad}</td>
                       <td className="esc-num">{c.libre}</td>
                       <td className="esc-num">
                         <input type="number" inputMode="numeric" min={0} max={c.libre} disabled={c.libre === 0} className="pl-cuantos" aria-label={x.deCaja(x.cuantos, c.texto)}
                           value={r.get(c.fila) || ''} onChange={e => cambiarDeCaja(g, c.fila, e.target.value)} />
                       </td>
-                      <td />
+                      <td>
+                        <select className="pl-zona" aria-label={x.deCaja(x.zona, c.texto)} disabled={c.libre === 0}
+                          value={(v.zonasCaja || {})[c.fila] || ''} onChange={e => poner(g, { zonasCaja: { ...(v.zonasCaja || {}), [c.fila]: e.target.value } })}>
+                          <option value="">{x.sinZona}</option>
+                          {evento.zonas.map(z => <option key={z.id} value={z.id}>{z.nombre}</option>)}
+                        </select>
+                      </td>
                       <td className={c.rotos > 0 ? 'estado-roto' : 'esc-gris'}>{c.rotos > 0 ? t.rotos(c.rotos) : ''}</td>
                       <td />
                     </tr>
