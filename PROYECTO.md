@@ -507,3 +507,8 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - "Mandar a evento" (pedido por ella: "desde una caja o desde un item"), solo administración. En la caja: con artículos elegidos, la barra de abajo tiene "Mandar a evento". En la ficha del artículo: botón "Mandar a evento" debajo del total. Ventana: Evento (activos), Zona, cuántos de cada fila (no deja pasar de lo disponible; desde la caja empieza con todo lo disponible, desde la ficha vacío) y la casilla "Ya cargado (sale de la caja ahora)" (decidido por ella: se elige cada vez). Ya cargado = entra en la lista del evento marcado como cargado y se resta de la caja en el momento; si no, entra sin cargar.
 - Pruebas: 137 (nueva: mandar ya cargado).
 - Subido: Mandar a evento desde la caja y desde la ficha.
+- Proponer con IA al revés (pedido por ella): si solo está escrito el nombre en inglés, la IA propone el español (y sinónimos). Con los dos escritos, manda el español como antes.
+- Reconocer con IA (pedido por ella: "sugiera opciones de qué es"): en Crear artículo nuevo, con foto puesta, botón "Reconocer con IA". La IA mira la foto y propone hasta 3 opciones (español · inglés); al elegir una se rellenan los dos nombres. Si no lo sabe, lo dice ("Escríbelo tú"). Mismo modelo que Proponer con IA; menos de 1 céntimo por foto, solo al pulsar.
+- Lista del evento: se ordena por Artículo o por Caja pulsando el título de cada zona (pedido por ella).
+- La clave de la IA de este ordenador (.env.ia) está anulada: aquí las dos funciones de IA dicen "La IA no está configurada". En la web se usa la clave de Vercel.
+- Pruebas: 139 (nuevas: proponer al revés, reconocer foto).

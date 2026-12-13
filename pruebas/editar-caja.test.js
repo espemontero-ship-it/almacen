@@ -121,6 +121,19 @@ describe('Proponer con IA', () => {
     expect(g.p.messages[0].content).toBe('Linterna frontal');
   });
 
+  it('10g. con solo el nombre en inglés propone el español; con los dos manda el español', async () => {
+    const g = {};
+    const r = await proponerNombres('  ', { en: ' Headlamp ', cliente: falsa(texto({ es: 'Linterna frontal', sinonimos: ['Frontal', 'headlamp', 'linterna frontal'] }), g) });
+    expect(r).toEqual({ es: 'Linterna frontal', en: 'Headlamp', sinonimos: ['Frontal'] });
+    expect(g.p.messages[0].content).toBe('Headlamp');
+    expect(g.p.system).toContain('Recibes el nombre en inglés');
+    expect(g.p.system).toContain('"es": su nombre en español');
+    expect(g.p.output_config.format.schema.required).toContain('es');
+    const h = {};
+    await proponerNombres('Linterna', { en: 'Torch', cliente: falsa(texto({ en: 'Torch', sinonimos: [] }), h) });
+    expect(h.p.messages[0].content).toBe('Linterna');
+  });
+
   it('10f. sin nombre o si la IA se niega, da un error claro', async () => {
     await expect(proponerNombres('  ', { cliente: falsa(texto({})) })).rejects.toThrow('Falta el nombre');
     await expect(proponerNombres('Algo', { cliente: falsa({ stop_reason: 'refusal', content: [] }) })).rejects.toThrow('no ha querido');
@@ -179,5 +192,21 @@ describe('deshacer un movimiento', () => {
     expect((await ed().historial({ sitioId: d.p1, idioma: 'es' }))[0]).toMatchObject({ accion: 'deshacerMover' });
     expect((await ed().historial({ sitioId: d.c1, idioma: 'es' })).find(h => h.accion === 'mover').deshacible).toBe(false);
     await expect(ed().deshacerMovimiento(m.grupo, ADMIN)).rejects.toThrow('ya se deshizo');
+  });
+});
+
+describe('Reconocer con IA', () => {
+  const { reconocerFoto } = createRequire(import.meta.url)('../lib/reconocerFoto.cjs');
+  const falsa = (respuesta, guardar = {}) => ({ beta: { messages: { create: async p => { guardar.p = p; return respuesta; } } } });
+  const texto = obj => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(obj) }] });
+
+  it('10h. manda la foto y devuelve hasta 3 opciones sin repetir; sin opciones si no lo sabe; sin foto da error', async () => {
+    const g = {};
+    const r = await reconocerFoto('data:image/jpeg;base64,QUJD', { cliente: falsa(texto({ opciones: [{ es: 'Foco PAR LED', en: 'LED PAR light' }, { es: 'foco par led', en: 'x' }, { es: 'Cañón de luz', en: 'Spotlight' }, { es: 'Linterna', en: 'Torch' }, { es: 'Otra', en: 'Other' }] }), g) });
+    expect(r.opciones).toEqual([{ es: 'Foco PAR LED', en: 'LED PAR light' }, { es: 'Cañón de luz', en: 'Spotlight' }, { es: 'Linterna', en: 'Torch' }]);
+    expect(g.p.model).toBe('claude-sonnet-5-5');
+    expect(g.p.messages[0].content[0]).toMatchObject({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } });
+    expect((await reconocerFoto('QUJD', { cliente: falsa(texto({ opciones: [] })) })).opciones).toEqual([]);
+    await expect(reconocerFoto('', { cliente: falsa(texto({})) })).rejects.toThrow('Falta la foto');
   });
 });

@@ -2180,3 +2180,7 @@ html body .ev-tabla-lineas .esc-foto img { width: 56px; height: 56px; object-fit
 .me-cargado { display: flex; align-items: center; gap: 8px; }
 html body .formulario label.me-cargado { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
 html body .formulario label.me-cargado input { width: 18px; height: 18px; margin: 0; flex: none; }
+
+/* «Reconocer con IA»: opciones de qué es lo de la foto, cada una un botón. */
+.crear-reconocer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 8px; }
+.crear-reconocer p { width: 100%; margin: 0; }

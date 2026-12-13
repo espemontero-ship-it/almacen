@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const LADO = 1200;
 
-function reducir(archivo) {
+export function reducir(archivo) {
   return new Promise((resolver, rechazar) => {
     const imagen = new Image();
     const url = URL.createObjectURL(archivo);

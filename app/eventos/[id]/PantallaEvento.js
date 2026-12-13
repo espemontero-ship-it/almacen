@@ -27,6 +27,12 @@ const T = {
 };
 
 const CLAVES = { zona: z => z.nombre };
+// Lista de cada zona: se ordena por Artículo o por Caja pulsando el título (pedido por ella).
+const CLAVES_LINEAS = { articulo: l => `${l.nombre} ${l.talla || ''}`, caja: l => l.codigo || l.sitio_nombre || '' };
+function OrdenLineas({ ls, children }) {
+  const { ordenados, titulo } = useOrden(ls, CLAVES_LINEAS);
+  return children(ordenados, titulo);
+}
 
 async function enviar(cuerpo) {
   const r = await fetch('/api/eventos', {
@@ -101,14 +107,15 @@ export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin, p
   const bloques = [...ordenados.map(z => ({ zona: z, lineas: lineas.filter(l => l.zona_id === z.id) }))];
   const sinZona = lineas.filter(l => !l.zona_id || !zonas.some(z => z.id === l.zona_id));
   if (sinZona.length) bloques.push({ zona: null, lineas: sinZona });
-  const tablaLineas = ls => (
+  const tablaLineas = lista => (
+    <OrdenLineas ls={lista}>{(ls, titulo) => (
     <table className="esc-tabla esc-lista-B cx-tabla-caja ev-tabla-lineas">
       <thead>
         <tr>
           <th className="ev-c-cargado">{x.cargado}</th>
-          <th>{x.articulo}</th>
+          <th>{titulo('articulo', x.articulo)}</th>
           <th className="esc-num">{x.cuantos}</th>
-          <th>{x.caja}</th>
+          <th>{titulo('caja', x.caja)}</th>
           <th className="cx-td-aspa" />
         </tr>
       </thead>
@@ -135,6 +142,7 @@ export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin, p
         ))}
       </tbody>
     </table>
+    )}</OrdenLineas>
   );
 
   return (

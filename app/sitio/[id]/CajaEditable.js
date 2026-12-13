@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import Foto from '../../components/Foto';
-import BotonFoto, { ElegirFoto, subirFoto } from '../../components/BotonFoto';
+import BotonFoto, { ElegirFoto, subirFoto, reducir } from '../../components/BotonFoto';
 import NombreEditable from '../../components/NombreEditable';
 import BorrarCaja from '../../components/BorrarCaja';
 import CamaraEsquina from '../../components/CamaraEsquina';
@@ -34,7 +34,7 @@ const T = {
     confirmarQuitar: n => `¿Quitar «${n}» de esta caja?`,
     si: 'Sí, quitar',
     no: 'Cancelar',
-    anadir: 'Añadir artículo', catalogoBuscar: 'Buscar en el catálogo', etiquetaTodas: 'Etiqueta: todas', crearNuevo: 'Crear artículo nuevo', fotoNueva: 'Foto', quitarFoto: 'Quitar', fotoNoSubida: 'El artículo se ha creado, pero la foto no se ha podido subir. Súbela desde su tarjeta.', proponerIA: 'Proponer con IA', proponiendo: 'Proponiendo…', sinonimos: 'Sinónimos', sinonimosAyuda: 'Marca los que quieras guardar.', sinonimosNinguno: 'La IA no ha encontrado sinónimos exactos.', sinonimosPropios: 'Añadir otros (separados por comas)', crearYAnadir: c => (c ? `Crear y añadir a ${c}` : 'Crear y añadir a la caja'), crearCatalogo: 'Crear solo en el catálogo', creadoCatalogo: n => `«${n}» creado en el catálogo.`, volverCatalogo: '‹ Volver al catálogo', anadirA: c => (c ? `Añadir a ${c}` : 'Añadir'), anadidoA: c => `Añadido a ${c}.`, cargando: 'Cargando…', nadaCatalogo: 'No hay ningún artículo así.', nArt: n => `${n} ${n === 1 ? 'artículo' : 'artículos'}`,
+    anadir: 'Añadir artículo', catalogoBuscar: 'Buscar en el catálogo', etiquetaTodas: 'Etiqueta: todas', crearNuevo: 'Crear artículo nuevo', fotoNueva: 'Foto', quitarFoto: 'Quitar', fotoNoSubida: 'El artículo se ha creado, pero la foto no se ha podido subir. Súbela desde su tarjeta.', proponerIA: 'Proponer con IA', proponiendo: 'Proponiendo…', reconocerIA: 'Reconocer con IA', reconociendo: 'Mirando la foto…', reconocerAyuda: '¿Es alguna de estas? Elige una y se rellenan los nombres.', reconocerNada: 'La IA no sabe qué es. Escríbelo tú.', sinonimos: 'Sinónimos', sinonimosAyuda: 'Marca los que quieras guardar.', sinonimosNinguno: 'La IA no ha encontrado sinónimos exactos.', sinonimosPropios: 'Añadir otros (separados por comas)', crearYAnadir: c => (c ? `Crear y añadir a ${c}` : 'Crear y añadir a la caja'), crearCatalogo: 'Crear solo en el catálogo', creadoCatalogo: n => `«${n}» creado en el catálogo.`, volverCatalogo: '‹ Volver al catálogo', anadirA: c => (c ? `Añadir a ${c}` : 'Añadir'), anadidoA: c => `Añadido a ${c}.`, cargando: 'Cargando…', nadaCatalogo: 'No hay ningún artículo así.', nArt: n => `${n} ${n === 1 ? 'artículo' : 'artículos'}`,
     buscarArticulo: 'Escribe el artículo',
     cantidad: 'Cantidad',
     talla: 'Talla',
@@ -59,7 +59,7 @@ const T = {
     confirmarQuitar: n => `Remove “${n}” from this box?`,
     si: 'Yes, remove',
     no: 'Cancel',
-    anadir: 'Add item', catalogoBuscar: 'Search the catalogue', etiquetaTodas: 'Tag: all', crearNuevo: 'Create new item', fotoNueva: 'Photo', quitarFoto: 'Remove', fotoNoSubida: 'The item was created, but the photo could not be uploaded. Upload it from its card.', proponerIA: 'Suggest with AI', proponiendo: 'Suggesting…', sinonimos: 'Synonyms', sinonimosAyuda: 'Tick the ones you want to keep.', sinonimosNinguno: 'The AI found no exact synonyms.', sinonimosPropios: 'Add others (separated by commas)', crearYAnadir: c => (c ? `Create and add to ${c}` : 'Create and add to the box'), crearCatalogo: 'Create in the catalogue only', creadoCatalogo: n => `“${n}” created in the catalogue.`, volverCatalogo: '‹ Back to the catalogue', anadirA: c => (c ? `Add to ${c}` : 'Add'), anadidoA: c => `Added to ${c}.`, cargando: 'Loading…', nadaCatalogo: 'No item like that.', nArt: n => `${n} ${n === 1 ? 'item' : 'items'}`,
+    anadir: 'Add item', catalogoBuscar: 'Search the catalogue', etiquetaTodas: 'Tag: all', crearNuevo: 'Create new item', fotoNueva: 'Photo', quitarFoto: 'Remove', fotoNoSubida: 'The item was created, but the photo could not be uploaded. Upload it from its card.', proponerIA: 'Suggest with AI', proponiendo: 'Suggesting…', reconocerIA: 'Recognise with AI', reconociendo: 'Looking at the photo…', reconocerAyuda: 'Is it one of these? Pick one to fill in the names.', reconocerNada: 'The AI does not know what it is. Type it yourself.', sinonimos: 'Synonyms', sinonimosAyuda: 'Tick the ones you want to keep.', sinonimosNinguno: 'The AI found no exact synonyms.', sinonimosPropios: 'Add others (separated by commas)', crearYAnadir: c => (c ? `Create and add to ${c}` : 'Create and add to the box'), crearCatalogo: 'Create in the catalogue only', creadoCatalogo: n => `“${n}” created in the catalogue.`, volverCatalogo: '‹ Back to the catalogue', anadirA: c => (c ? `Add to ${c}` : 'Add'), anadidoA: c => `Added to ${c}.`, cargando: 'Loading…', nadaCatalogo: 'No item like that.', nArt: n => `${n} ${n === 1 ? 'item' : 'items'}`,
     buscarArticulo: 'Type the item',
     cantidad: 'Quantity',
     talla: 'Size',
@@ -443,6 +443,26 @@ export function AnadirArticulo({ sitioId, etiquetas, idioma, onHecho, abiertoIni
   const [proponiendo, setProponiendo] = useState(false);
   // Foto elegida al crear el artículo: se sube cuando el artículo ya existe.
   const [fotoNueva, setFotoNueva] = useState(null);
+  // «Reconocer con IA» (pedido por ella): opciones de qué es lo de la foto.
+  const [opcionesFoto, setOpcionesFoto] = useState(null);
+  const [reconociendo, setReconociendo] = useState(false);
+
+  async function reconocer() {
+    setError('');
+    setReconociendo(true);
+    try {
+      const reducida = await reducir(fotoNueva);
+      const imagen = await new Promise((ok, mal) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => mal(new Error(x.error)); l.readAsDataURL(reducida); });
+      const r = await fetch('/api/reconocer-foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagen }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || x.error);
+      setOpcionesFoto(d.opciones || []);
+    } catch (err) {
+      setError(err.message || x.error);
+    } finally {
+      setReconociendo(false);
+    }
+  }
 
   function limpiarSinonimos() {
     setPropuestos(null);
@@ -457,11 +477,12 @@ export function AnadirArticulo({ sitioId, etiquetas, idioma, onHecho, abiertoIni
       const r = await fetch('/api/proponer-nombres', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ es: nuevo.es }),
+        body: JSON.stringify({ es: nuevo.es, en: nuevo.en }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || x.error);
-      setNuevo(nv => ({ ...nv, en: d.en }));
+      // Con solo el inglés escrito, la IA rellena el español (pedido por ella).
+      setNuevo(nv => (d.es ? { ...nv, es: d.es } : { ...nv, en: d.en }));
       setPropuestos(d.sinonimos || []);
       setMarcados([]);
     } catch (err) {
@@ -504,6 +525,7 @@ export function AnadirArticulo({ sitioId, etiquetas, idioma, onHecho, abiertoIni
     setError('');
     limpiarSinonimos();
     setFotoNueva(null);
+    setOpcionesFoto(null);
   }
 
   async function anadir() {
@@ -534,6 +556,7 @@ export function AnadirArticulo({ sitioId, etiquetas, idioma, onHecho, abiertoIni
         try { await subirFoto(creado.articuloId, fotoNueva); } catch { fotoFallida = true; }
       }
       setFotoNueva(null);
+      setOpcionesFoto(null);
       // Desde una caja, "Crear y añadir" vuelve a la caja (salvo que la foto falle, para poder avisar).
       if (!soloCatalogo && !antesDelBuscador && !fotoFallida) {
         reiniciar();
@@ -644,14 +667,34 @@ export function AnadirArticulo({ sitioId, etiquetas, idioma, onHecho, abiertoIni
           <button type="button" className="boton-texto" onClick={() => setCreando(false)}>{x.volverCatalogo}</button>
           <div className="crear-foto">
             <span className="crear-foto-titulo">{x.fotoNueva}</span>
-            <ElegirFoto archivo={fotoNueva} onElegir={setFotoNueva} etiqueta={x.fotoNueva} quitar={x.quitarFoto} />
+            <ElegirFoto archivo={fotoNueva} onElegir={f => { setFotoNueva(f); setOpcionesFoto(null); }} etiqueta={x.fotoNueva} quitar={x.quitarFoto} />
+            {fotoNueva && (
+              <button type="button" className="boton-secundario" onClick={reconocer} disabled={reconociendo}>
+                {reconociendo ? x.reconociendo : x.reconocerIA}
+              </button>
+            )}
           </div>
+          {opcionesFoto && (
+            <div className="crear-reconocer">
+              {opcionesFoto.length === 0 ? <p className="esc-gris">{x.reconocerNada}</p> : (
+                <>
+                  <p className="esc-gris">{x.reconocerAyuda}</p>
+                  {opcionesFoto.map(o => (
+                    <button key={o.es} type="button" className="boton-secundario"
+                      onClick={() => { setNuevo(nv => ({ ...nv, es: o.es, en: o.en })); limpiarSinonimos(); setOpcionesFoto(null); }}>
+                      {o.es} · <span className="esc-gris">{o.en}</span>
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
           <div className="crear-nombre-ia">
             <label>
               {x.nombreEs}
               <input value={nuevo.es} onChange={e => setNuevo({ ...nuevo, es: e.target.value })} />
             </label>
-            <button type="button" className="boton-secundario" onClick={proponer} disabled={!nuevo.es.trim() || proponiendo}>
+            <button type="button" className="boton-secundario" onClick={proponer} disabled={(!nuevo.es.trim() && !nuevo.en.trim()) || proponiendo}>
               {proponiendo ? x.proponiendo : x.proponerIA}
             </button>
           </div>
