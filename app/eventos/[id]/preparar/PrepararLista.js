@@ -41,7 +41,7 @@ function agrupar(filas) {
   return [...grupos.values()].map(g => {
     const orden = ordenarTallas([...new Set(tallasDe.get(g.articuloId) || [])]);
     const cajas = [...g.cajas].sort((a, b) => b.libre - a.libre || b.cantidad - a.cantidad);
-    return { ...g, cajas, ordenTalla: String(orden.indexOf(g.talla)).padStart(3, '0'), textoCajas: cajas.map(c => c.texto).join(', ') };
+    return { ...g, cajas, ordenTalla: String(orden.indexOf(g.talla)).padStart(3, '0'), textoCajas: cajas.map(c => c.texto).sort((x, y) => x.localeCompare(y, 'es', { numeric: true, sensitivity: 'base' })).join(', ') };
   }).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es', { sensitivity: 'base', ignorePunctuation: true }) || x.ordenTalla.localeCompare(y.ordenTalla));
 }
 

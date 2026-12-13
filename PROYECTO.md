@@ -499,3 +499,5 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Subido: Disponibles y nuevo orden de columnas en Preparar lista.
 - Preparar lista: columna Caja en todas las filas, después de Artículo (pedido por ella: "ahora sí tiene sentido"). Al desplegar, cada fila de caja dice "Artículo · caja L1" en gris y con sangría (antes el código de la caja se mezclaba con los nombres). Cada caja desplegada tiene su propia Zona (pedido por ella: "mandar cosas de cada caja a zonas específicas"); si se deja vacía, va a la zona del artículo.
 - Subido: columna Caja y zona por caja en Preparar lista.
+- Preparar lista: se ordena por Artículo o por Caja pulsando el título (pedido por ella). En la columna Caja las cajas van en orden de código (L1, L2, L13), para que ordenar por Caja las ponga en su sitio.
+- Subido: orden por caja en Preparar lista.
