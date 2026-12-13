@@ -2119,3 +2119,6 @@ html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height:
   html body .cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 80px; gap: 6px; }
   html body .cajas-tabla.cajas-tabla-edicion.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 80px 28px; gap: 6px; }
 }
+/* Eventos: Buscar con el mismo alto y borde que los desplegables de los filtros de Cajas. */
+html body .esc.esc.cajas-filtros .ev-buscar { width: 140px; border-radius: 0; }
+@media (max-width: 899px) { html body .esc.esc.cajas-filtros .ev-buscar { width: 110px; } }

@@ -60,11 +60,12 @@ describe('lista de eventos', () => {
     expect(container.querySelector('.nombre-editando')).toBe(null);
   });
 
-  it('104. administración crea un evento', async () => {
+  it('104. administración crea un evento: + Crear evento abre una ventana con el nombre', async () => {
     const red = redDeMentira();
     render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin />);
-    fireEvent.change(screen.getByLabelText('Nombre del evento'), { target: { value: 'Larp de verano' } });
     fireEvent.click(screen.getByRole('button', { name: '+ Crear evento' }));
+    fireEvent.change(screen.getByLabelText('Nombre del evento'), { target: { value: 'Larp de verano' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
     await waitFor(() => expect(red).toHaveLength(1));
     expect(red[0].cuerpo).toEqual({ accion: 'crearEvento', nombre: 'Larp de verano' });
     await waitFor(() => expect(refresh).toHaveBeenCalled());

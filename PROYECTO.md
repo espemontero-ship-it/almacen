@@ -483,3 +483,6 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Pruebas: 131 (nuevas: lista de eventos, y ordenar su tabla).
 - Subido: lista de eventos como tabla. Tablas eventos y evento_zonas creadas vacías en la base de la web para que la pantalla funcione. Sin mirar el aspecto antes de subir (el panel no deja hacer capturas); ella dijo "sube".
 - Eventos rehecho como la tabla de Cajas tal cual (ella: "te dije cajas"; la primera versión tenía flecha, botones Activo / Antiguo y filas propias). Estado con el desplegable de Llenado, ✕ para borrar, el nombre despliega las zonas. Subido sin mirar el aspecto antes (el panel no deja hacer capturas); ella dijo "sube".
+- Eventos, arriba de la tabla como Cajas (mirado por fin en su Chrome, en ordenador y móvil, comparado con Cajas): "+ Crear evento" es un botón pequeño al final de la fila de filtros que abre una ventana con el nombre (como la de cambiar código); Buscar con el alto y borde de los desplegables; los títulos de la tabla salen aunque no haya eventos.
+- Norma nueva (pedida por ella tras dos versiones hechas a ciegas): antes de cualquier cambio visual, la primera línea del mensaje dice si se ve la pantalla o no; si no, se para.
+- Subido: Eventos con Crear evento en ventana y títulos siempre visibles.

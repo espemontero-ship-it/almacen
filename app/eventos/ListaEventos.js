@@ -10,7 +10,7 @@ const CLAVES = { evento: e => e.nombre, estado: e => e.estado };
 const T = {
   es: {
     titulo: 'Eventos', evento: 'Evento', estado: 'Estado', activos: 'Activos', antiguos: 'Antiguos', todos: 'Todos', buscar: 'Buscar',
-    activo: 'Activo', antiguo: 'Antiguo', nombreNuevo: 'Nombre del evento', crear: '+ Crear evento', borrar: 'Borrar',
+    activo: 'Activo', antiguo: 'Antiguo', nombreNuevo: 'Nombre del evento', crear: '+ Crear evento', crearTitulo: 'Crear evento', guardar: 'Crear', cancelar: 'Cancelar', borrar: 'Borrar',
     confirmarBorrar: n => `¿Borrar «${n}»? Se podrá recuperar durante 30 días.`, si: 'Sí, borrar', no: 'No',
     zonas: 'Zonas', sinZonas: 'Sin zonas', zonaNueva: 'Nueva zona', anadirZona: '+ Zona', quitar: 'Quitar',
     vacio: 'No hay eventos.', borrados: 'Borrados (últimos 30 días)', recuperar: 'Recuperar',
@@ -18,7 +18,7 @@ const T = {
   },
   en: {
     titulo: 'Events', evento: 'Event', estado: 'Status', activos: 'Active', antiguos: 'Old', todos: 'All', buscar: 'Search',
-    activo: 'Active', antiguo: 'Old', nombreNuevo: 'Event name', crear: '+ New event', borrar: 'Delete',
+    activo: 'Active', antiguo: 'Old', nombreNuevo: 'Event name', crear: '+ New event', crearTitulo: 'New event', guardar: 'Create', cancelar: 'Cancel', borrar: 'Delete',
     confirmarBorrar: n => `Delete “${n}”? It can be restored for 30 days.`, si: 'Yes, delete', no: 'No',
     zonas: 'Areas', sinZonas: 'No areas', zonaNueva: 'New area', anadirZona: '+ Area', quitar: 'Remove',
     vacio: 'No events.', borrados: 'Deleted (last 30 days)', recuperar: 'Restore',
@@ -177,6 +177,7 @@ export default function ListaEventos({ eventos, borrados, idioma, esAdmin }) {
   const [estado, setEstado] = useState('activo');
   const [busqueda, setBusqueda] = useState('');
   const [nuevo, setNuevo] = useState('');
+  const [creando, setCreando] = useState(false);
   const [error, setError] = useState('');
   const alCambiar = () => router.refresh();
 
@@ -188,7 +189,7 @@ export default function ListaEventos({ eventos, borrados, idioma, esAdmin }) {
     ev.preventDefault();
     if (!nuevo.trim()) return;
     setError('');
-    try { await enviar({ accion: 'crearEvento', nombre: nuevo }); setNuevo(''); alCambiar(); } catch (err) { setError(err.message || x.error); }
+    try { await enviar({ accion: 'crearEvento', nombre: nuevo }); setNuevo(''); setCreando(false); alCambiar(); } catch (err) { setError(err.message || x.error); }
   }
 
   return (
@@ -204,28 +205,36 @@ export default function ListaEventos({ eventos, borrados, idioma, esAdmin }) {
         </label>
         <label>
           {x.buscar}
-          <input className="cajas-fecha" type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+          <input className="cajas-fecha ev-buscar" type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
         </label>
+        {esAdmin && <button type="button" className="boton-secundario cajas-boton-borradas" onClick={() => { setNuevo(''); setError(''); setCreando(true); }}>{x.crear}</button>}
       </div>
-      {esAdmin && (
-        <form className="esc esc-filtros cajas-filtros" onSubmit={crear}>
-          <input className="cajas-fecha" value={nuevo} onChange={e => setNuevo(e.target.value)} placeholder={x.nombreNuevo} aria-label={x.nombreNuevo} />
-          <button type="submit" className="boton-secundario cajas-boton-borradas">{x.crear}</button>
-        </form>
+      {creando && (
+        <div className="dialogo-fondo" role="dialog" aria-modal="true">
+          <form className="dialogo formulario cambiar-codigo" onSubmit={crear}>
+            <p>{x.crearTitulo}</p>
+            <label>
+              {x.nombreNuevo}
+              <input value={nuevo} onChange={e => setNuevo(e.target.value)} required autoFocus />
+            </label>
+            {error && <p className="error">{error}</p>}
+            <div className="revision-botones">
+              <button type="submit" className="boton-principal">{x.guardar}</button>
+              <button type="button" className="boton-secundario" onClick={() => setCreando(false)}>{x.cancelar}</button>
+            </div>
+          </form>
+        </div>
       )}
-      {error && <p className="error">{error}</p>}
-      {visibles.length === 0 ? (
-        <p className="aviso">{x.vacio}</p>
-      ) : (
-        <ul className={esAdmin ? 'lista-cajas cajas-tabla cajas-tabla-edicion ev-lista ev-tabla' : 'lista-cajas cajas-tabla ev-lista ev-tabla'}>
-          <li className="cajas-cab">
-            <span>{titulo('evento', x.evento)}</span>
-            <span>{titulo('estado', x.estado)}</span>
-            {esAdmin && <span />}
-          </li>
-          {visibles.map(e => <Evento key={e.id} e={e} x={x} esAdmin={esAdmin} alCambiar={alCambiar} setError={setError} />)}
-        </ul>
-      )}
+      {error && !creando && <p className="error">{error}</p>}
+      <ul className={esAdmin ? 'lista-cajas cajas-tabla cajas-tabla-edicion ev-lista ev-tabla' : 'lista-cajas cajas-tabla ev-lista ev-tabla'}>
+        <li className="cajas-cab">
+          <span>{titulo('evento', x.evento)}</span>
+          <span>{titulo('estado', x.estado)}</span>
+          {esAdmin && <span />}
+        </li>
+        {visibles.map(e => <Evento key={e.id} e={e} x={x} esAdmin={esAdmin} alCambiar={alCambiar} setError={setError} />)}
+      </ul>
+      {visibles.length === 0 && <p className="aviso">{x.vacio}</p>}
       {esAdmin && borrados.length > 0 && (
         <section className="ev-borrados">
           <h2 className="ev-titulo">{x.borrados}</h2>
