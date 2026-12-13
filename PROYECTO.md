@@ -512,3 +512,4 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Lista del evento: se ordena por Artículo o por Caja pulsando el título de cada zona (pedido por ella).
 - La clave de la IA de este ordenador (.env.ia) está anulada: aquí las dos funciones de IA dicen "La IA no está configurada". En la web se usa la clave de Vercel.
 - Pruebas: 139 (nuevas: proponer al revés, reconocer foto).
+- Error de la IA más claro (pedido por ella): "La IA no tiene clave en este servidor" o "La clave de la IA no es válida", en vez de "no está configurada" para los dos casos.
