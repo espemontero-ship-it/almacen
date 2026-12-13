@@ -300,9 +300,7 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
   - **Recoger:** al marcar "Recogido", quien recoge pone cuántas coge de cada caja (puede ser distinto de lo marcado y de otra caja), y eso se resta de esas cajas al momento y queda en el historial. Las cajas que se van enteras quedan marcadas "en el evento".
   - **Si quien recoge se equivoca:** corrige el número con − y +; la diferencia vuelve a esa caja o se resta. Lo pueden hacer los mismos que recogen. Con todo a 0, el objeto se puede desmarcar.
   - **Al volver:** de las dos formas: desde la lista del evento, eligiendo para cada cosa la caja donde se guarda (la que sea) y cuántas; y desde cada caja, con "Añadir artículo" como ahora. Lo que falte queda pendiente.
-  - **Sin decidir todavía:** si lo añadido desde una caja descuenta de lo pendiente del evento; qué hacer con lo roto o perdido; cuándo se cierra un evento; qué se ve en una caja que se ha ido entera; de qué caja se coge cada cosa al añadir muchas a la vez cuando está en varias.
   - **Subido el 2026-12-13:** la pantalla de lista de eventos con lo anterior (filtros, crear, renombrar, estado, borrar y recuperar, zonas), el enlace "Eventos" (en el menú, justo después de Cajas), sus datos y sus pruebas. Es la tabla de Cajas tal cual (pedido por ella; la primera versión, con flecha, botones Activo / Antiguo y filas propias, la rechazó): mismo marco y filtros que Cajas, columnas Evento · Estado (desplegable como el de Llenado) · ✕ (solo administración), títulos que ordenan; el nombre lleva a la pantalla del evento, copiada de la de una caja, con su tabla de zonas.
-  - **Pendiente de esa pantalla:** ella dijo que los botones están desordenados (falta decidir el orden enseñándole opciones en la app). El aspecto de la tabla no se ha mirado en el panel (no deja hacer capturas).
   - **Lo que se hizo mal y se borró:** se construyeron todas las pantallas y las dos formas de marcar sin enseñarle ninguna, con datos de prueba y cambios de tamaño que no pidió; se borró todo.
   - **Forma de trabajo:** una pantalla cada vez; preguntar qué lleva y cómo se usa, describirla, hacerla con su sí, enseñarla en el panel y seguir.
 - **Diseño (aparcado el 2026-11-15, para otro momento).**
@@ -326,7 +324,6 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 
 ## Pendiente de decidir
 
-- **Cómo se ven las unidades rotas**: dos líneas ("8 bueno" y "2 roto") o una ("8 buenas · 2 rotas"). Se decide viendo las pantallas, no antes.
 - **Unificar U y R**: más adelante.
 
 ## Registro de decisiones
@@ -458,7 +455,7 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Deshacer mover (pedido por ella, opción c): en la caja de destino, justo después de mover, "Movido de C1: N artículos · Deshacer" (vuelve todo a C1 y lleva allí); y en el Historial, "Deshacer" en cada movimiento durante 30 días (una vez por movimiento). Solo si lo movido sigue en la caja de destino; si no, avisa "muévelo a mano". Queda "Movimiento deshecho" en el historial. Los movimientos de antes de este cambio no se pueden deshacer desde el Historial.
 - Pruebas: 103 (nueva: deshacer un movimiento).
 - Caja en el móvil con los tamaños de la pantalla Inventario (pedido por ella): letra 13, filas de unos 36, botones de arriba de 30, − + / ✕ / foto de 28.
-- Cajas en el móvil (decidido con ella): mismos tamaños que Inventario (filas de 35, letra 13, llenado y ✕ de 28); "171 cajas" a la derecha del título; filtros en una línea: "Tipo [▾]" y "Revisión [▾]" (Todas · Nunca revisadas · Sin revisar desde…, que muestra la fecha); quitada la casilla "Sin revisar" (ahora es "Nunca revisadas"), también en el ordenador; columna "Revisada" con la fecha también en el móvil, ordenable. "Artículos" y "Unidades" salen cortados en el móvil: pendiente de que ella diga si "Art." y "Ud.".
+- Cajas en el móvil (decidido con ella): mismos tamaños que Inventario (filas de 35, letra 13, llenado y ✕ de 28); "171 cajas" a la derecha del título; filtros en una línea: "Tipo [▾]" y "Revisión [▾]" (Todas · Nunca revisadas · Sin revisar desde…, que muestra la fecha); quitada la casilla "Sin revisar" (ahora es "Nunca revisadas"), también en el ordenador; columna "Revisada" con la fecha también en el móvil, ordenable.
 - Cajas en el móvil (decidido por ella): los títulos "Art." y "Ud." en lugar de "Artículos" y "Unidades", que salían cortados; en el ordenador siguen enteros.
 - Los 9 artículos sin traducir: quitados de lo pendiente por decisión suya; no se vuelven a sacar.
 - Guía de diseño (pedido por ella): una sola guía, sacada midiendo la web tal como está hoy; la leyó en guia-diseno-propuesta.md.
@@ -517,3 +514,4 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Revisado el aviso rojo "1 Issue" de este ordenador: es un fallo de Next.js en su propia parte de la página (MetadataWrapper), no del código de la app. Solo sale en desarrollo; en la web no aparece.
 - Subido: cabecera de Preparar lista.
 - Artículos repetidos juntados en la web (decidido por ella: "Sí, todos"): 26 nombres repetidos, 31 artículos quitados. De cada grupo se quedó el que tenía foto (si empate, el de más cajas, luego más cantidad); lo que tenían los otros (cajas, etiquetas, historial, líneas de eventos, palabras de búsqueda y tallas) pasó al que queda; si coincidían en caja, talla y estado, se sumaron. Comprobado: misma cantidad total antes y después (245), ningún repetido, nada suelto. Copia de todo lo tocado en Documentos/almacen-copias/repetidos-web-2026-12-13T19-09-16-456Z.json.
+- Quitados de pendientes, porque ella dice que ya están (2026-12-13): orden de los botones de la pantalla de eventos, "Art." y "Ud." en Cajas del móvil, cómo se ven las unidades rotas, y lo que estaba sin decidir de eventos (roto o perdido, cuándo se cierra).
