@@ -140,3 +140,31 @@ describe('no se asigna dos veces lo mismo', () => {
     expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 3 }])).toEqual({ asignadas: 1 });
   });
 });
+
+describe('cargado', () => {
+  it('119. al cargar se resta de la caja (y sale si queda a 0); al desmarcar vuelve; edición puede, consulta no; queda en el historial', async () => {
+    const { query } = db();
+    const ed = requerir('../lib/edicion.cjs');
+    const ADMIN = { id: ids.admin, nombre: 'Persona admin' };
+    const caja = (await ed.crearCaja({ letra: 'Q', numero: 9 }, ADMIN)).id;
+    const mesa = (await ed.crearArticulo({ es: 'Mesa', en: 'Table', sitioId: caja, cantidad: 5 }, ADMIN)).articuloId;
+    const fila = (await query('SELECT id FROM contenido WHERE sitio_id = $1 AND articulo_id = $2', [caja, mesa])).rows[0].id;
+    const evento = await ev().crearEvento('Feria de carga');
+    await ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 3 }, { contenidoId: fila, cantidad: 2 }]);
+    const [a, b] = await ev().lineasEvento(evento.id, 'es');
+    const cant = async () => (await query('SELECT cantidad, borrado FROM contenido WHERE id = $1', [fila])).rows[0];
+    expect((await POST(await peticion('consulta', { accion: 'cargado', id: a.id, si: true }))).status).toBe(403);
+    expect((await POST(await peticion('editor', { accion: 'cargado', id: a.id, si: true }))).status).toBe(200);
+    expect(await cant()).toMatchObject({ cantidad: 2, borrado: null });
+    await expect(ev().quitarLinea(a.id)).rejects.toThrow('Está cargado');
+    expect((await ev().asignadoPorContenido()).get(fila)).toBe(2);
+    await ev().marcarCargado(b.id, true, ADMIN);
+    expect((await cant()).borrado).not.toBeNull();
+    await ev().marcarCargado(b.id, false, ADMIN);
+    expect(await cant()).toMatchObject({ cantidad: 2, borrado: null });
+    await ev().marcarCargado(a.id, false, ADMIN);
+    expect((await cant()).cantidad).toBe(5);
+    const h = (await query("SELECT accion FROM cambios WHERE contenido_id = $1 AND accion IN ('cargar', 'descargar') ORDER BY id", [fila])).rows.map(r => r.accion);
+    expect(h).toEqual(['cargar', 'cargar', 'descargar', 'descargar']);
+  });
+});

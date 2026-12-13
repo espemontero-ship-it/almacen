@@ -18,11 +18,12 @@ export default async function Evento({ params }) {
   const lineas = await lineasEvento(evento.id, idioma);
   const sesion = await sesionActual();
   const esAdmin = sesion?.rol === 'admin';
+  const puedeCargar = esAdmin || sesion?.rol === 'editor';
   return (
     <>
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido pagina-caja">
-        <PantallaEvento evento={evento} lineas={lineas} idioma={idioma} esAdmin={esAdmin} />
+        <PantallaEvento evento={evento} lineas={lineas} idioma={idioma} esAdmin={esAdmin} puedeCargar={puedeCargar} />
       </main>
     </>
   );

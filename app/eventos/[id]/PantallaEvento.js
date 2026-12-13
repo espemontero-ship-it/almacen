@@ -12,7 +12,7 @@ const T = {
     nombreEvento: 'Nombre del evento', guardar: 'Guardar', cancelar: 'Cancelar', borrarEvento: 'Borrar evento',
     confirmarBorrar: n => `¿Borrar «${n}»? Se podrá recuperar durante 30 días.`, si: 'Sí', no: 'No',
     quitar: 'Quitar', quitarZona: 'Quitar la zona', confirmarQuitar: n => `¿Quitar la zona «${n}»?`, error: 'No se ha podido guardar.',
-    preparar: 'Preparar lista', articulo: 'Artículo', cuantos: 'Cuántos', caja: 'Caja', nada: 'Nada asignado todavía.', sinZonaTitulo: 'Sin zona',
+    preparar: 'Preparar lista', cargado: 'Cargado', articulo: 'Artículo', cuantos: 'Cuántos', caja: 'Caja', nada: 'Nada asignado todavía.', sinZonaTitulo: 'Sin zona',
     confirmarQuitarLinea: n => `¿Quitar «${n}» de la lista?`,
   },
   en: {
@@ -21,7 +21,7 @@ const T = {
     nombreEvento: 'Event name', guardar: 'Save', cancelar: 'Cancel', borrarEvento: 'Delete event',
     confirmarBorrar: n => `Delete “${n}”? It can be restored for 30 days.`, si: 'Yes', no: 'No',
     quitar: 'Remove', quitarZona: 'Remove the area', confirmarQuitar: n => `Remove the area “${n}”?`, error: 'Could not be saved.',
-    preparar: 'Prepare list', articulo: 'Item', cuantos: 'How many', caja: 'Box', nada: 'Nothing assigned yet.', sinZonaTitulo: 'No area',
+    preparar: 'Prepare list', cargado: 'Loaded', articulo: 'Item', cuantos: 'How many', caja: 'Box', nada: 'Nothing assigned yet.', sinZonaTitulo: 'No area',
     confirmarQuitarLinea: n => `Remove “${n}” from the list?`,
   },
 };
@@ -82,7 +82,7 @@ function Confirmar({ texto, x, alSi, alNo }) {
   );
 }
 
-export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin }) {
+export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin, puedeCargar }) {
   const x = T[idioma === 'en' ? 'en' : 'es'];
   const router = useRouter();
   const [error, setError] = useState('');
@@ -105,7 +105,7 @@ export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin })
     <table className="esc-tabla esc-lista-B cx-tabla-caja ev-tabla-lineas">
       <thead>
         <tr>
-          <th className="esc-c-foto" />
+          <th className="ev-c-cargado">{x.cargado}</th>
           <th>{x.articulo}</th>
           <th className="esc-num">{x.cuantos}</th>
           <th>{x.caja}</th>
@@ -114,13 +114,22 @@ export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin })
       </thead>
       <tbody>
         {ls.map(l => (
-          <tr key={l.id}>
-            <td className="esc-c-foto" />
+          <tr key={l.id} className={l.recogido ? 'ev-fila-cargada' : undefined}>
+            <td className="ev-c-cargado">
+              <input type="checkbox" className="cx-mover-casilla" aria-label={`${x.cargado}: ${l.nombre}`} checked={l.recogido} disabled={!puedeCargar}
+                onChange={e => accion({ accion: 'cargado', id: l.id, si: e.target.checked })} />
+              {/* Foto para que quien carga sepa qué busca (pedido por ella). */}
+              {l.foto_url ? (
+                <span className="esc-foto esc-foto-40"><img src={l.foto_url} alt={l.nombre} loading="lazy" /></span>
+              ) : (
+                <span className="esc-foto esc-foto-vacia esc-foto-40" aria-hidden="true" />
+              )}
+            </td>
             <td><span className="esc-flecha" /><span className="esc-nombre">{l.nombre}</span>{l.talla && <span className="esc-sub">{l.talla}</span>}</td>
             <td className="esc-num">{l.cantidad}</td>
             <td>{l.sitio_id ? <Link href={`/sitio/${l.sitio_id}`} className="enlace-caja">{l.codigo || l.sitio_nombre}</Link> : ''}</td>
             <td className="cx-td-aspa">
-              {esAdmin && <button type="button" className="inv-aspa" aria-label={`${x.quitar}: ${l.nombre}`} title={x.quitar} onClick={() => setVentana({ tipo: 'quitarLinea', linea: l })}>✕</button>}
+              {esAdmin && !l.recogido && <button type="button" className="inv-aspa" aria-label={`${x.quitar}: ${l.nombre}`} title={x.quitar} onClick={() => setVentana({ tipo: 'quitarLinea', linea: l })}>✕</button>}
             </td>
           </tr>
         ))}

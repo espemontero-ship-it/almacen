@@ -4,10 +4,18 @@ const ev = require('../../../lib/eventos.cjs');
 export const dynamic = 'force-dynamic';
 
 // Lista de eventos: todo el mundo la ve; solo administración crea, renombra, cambia el estado, borra y toca zonas.
+// «Cargado» lo marcan administración y edición (decidido por ella).
 export async function POST(request) {
   const sesion = await obtenerSesion(request);
-  if (!sesion || sesion.rol !== 'admin') return Response.json({ error: 'No autorizado' }, { status: 403 });
   const c = await request.json();
+  if (c.accion === 'cargado' && sesion && ['admin', 'editor'].includes(sesion.rol)) {
+    try {
+      return Response.json({ ok: true, ...(await ev.marcarCargado(Number(c.id), Boolean(c.si), { id: sesion.id, nombre: sesion.nombre })) });
+    } catch (error) {
+      return Response.json({ error: error.message || 'No se ha podido guardar.' }, { status: 400 });
+    }
+  }
+  if (!sesion || sesion.rol !== 'admin') return Response.json({ error: 'No autorizado' }, { status: 403 });
   try {
     switch (c.accion) {
       case 'crearEvento': return Response.json({ ok: true, evento: await ev.crearEvento(c.nombre) });

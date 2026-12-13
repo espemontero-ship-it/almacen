@@ -2159,3 +2159,14 @@ html body .esc.esc .mover-barra .mover-barra-fila select { width: auto; min-widt
 
 /* Preparar lista: fila de una caja desplegada, con el nombre del artículo en gris y con sangría. */
 .pl-tabla .pl-subnombre { padding-left: 28px; color: var(--secundario); font-weight: 400; }
+
+/* Lista de recogida del evento: casilla «Cargado» y foto al principio de cada línea; lo cargado, en gris. */
+.ev-tabla-lineas .ev-c-cargado { white-space: nowrap; }
+.ev-tabla-lineas td.ev-c-cargado { display: flex; align-items: center; gap: 8px; }
+html body .ev-tabla-lineas .cx-mover-casilla { width: 18px; height: 18px; min-height: 0; margin: 0; }
+.ev-tabla-lineas .ev-fila-cargada td { color: var(--secundario); }
+.cx-tabla-caja.ev-tabla-lineas th:nth-child(1) { width: 100px; }
+/* Fotos de la lista del evento a 56 px para reconocer lo que se busca al cargar. */
+html body .ev-tabla-lineas .esc-foto { width: 56px; height: 56px; flex: none; }
+html body .ev-tabla-lineas .esc-foto img { width: 56px; height: 56px; object-fit: cover; }
+.cx-tabla-caja.ev-tabla-lineas tbody td { height: 64px; }

@@ -501,3 +501,6 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Subido: columna Caja y zona por caja en Preparar lista.
 - Preparar lista: se ordena por Artículo o por Caja pulsando el título (pedido por ella). En la columna Caja las cajas van en orden de código (L1, L2, L13), para que ordenar por Caja las ponga en su sitio.
 - Subido: orden por caja en Preparar lista.
+- Cargado (decidido por ella): en la pantalla del evento, cada línea empieza con la casilla "Cargado" y la foto del artículo (56 px, pedido por ella: "la gente no sabe lo que busca"). Al marcar se resta de su caja lo de esa línea; si la caja queda a 0 de ese artículo, sale de la caja. Al desmarcar vuelve a sumarse (decidido: "sí"). Lo marcan administración y edición. Queda en el Historial ("Cargado para «evento»" / "Vuelto de «evento» (desmarcado)"). Lo cargado sale en gris, no se puede quitar con ✕ y ya no cuenta como asignado en Preparar lista.
+- Pruebas: 136 (nueva: cargado).
+- Subido: Cargado y fotos en la lista del evento.
