@@ -2184,3 +2184,6 @@ html body .formulario label.me-cargado input { width: 18px; height: 18px; margin
 /* «Reconocer con IA»: opciones de qué es lo de la foto, cada una un botón. */
 .crear-reconocer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 8px; }
 .crear-reconocer p { width: 100%; margin: 0; }
+
+/* Preparar lista: la fila de títulos queda fija justo debajo de la barra de arriba y por encima de las filas (antes las filas se veían a través y por el hueco). */
+.pl-tabla th { top: 45px; z-index: 3; }

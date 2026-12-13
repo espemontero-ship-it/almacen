@@ -513,3 +513,6 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - La clave de la IA de este ordenador (.env.ia) está anulada: aquí las dos funciones de IA dicen "La IA no está configurada". En la web se usa la clave de Vercel.
 - Pruebas: 139 (nuevas: proponer al revés, reconocer foto).
 - Error de la IA más claro (pedido por ella): "La IA no tiene clave en este servidor" o "La clave de la IA no es válida", en vez de "no está configurada" para los dos casos.
+- Preparar lista: al bajar, la fila de títulos queda pegada justo debajo de la barra de arriba y tapa las filas que pasan por debajo (antes se montaba encima del nombre de la primera fila y por el hueco asomaban filas).
+- Revisado el aviso rojo "1 Issue" de este ordenador: es un fallo de Next.js en su propia parte de la página (MetadataWrapper), no del código de la app. Solo sale en desarrollo; en la web no aparece.
+- Subido: cabecera de Preparar lista.
