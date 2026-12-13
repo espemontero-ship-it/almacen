@@ -182,3 +182,19 @@ CREATE TABLE IF NOT EXISTS evento_zonas (
   evento_id INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
   nombre TEXT NOT NULL
 );
+
+-- Lista de recogida de un evento: cada línea es un artículo de una caja (y talla) con cuántos y a qué zona.
+-- Asignar no toca las cajas; se restará al marcar "Recogido".
+CREATE TABLE IF NOT EXISTS evento_lineas (
+  id SERIAL PRIMARY KEY,
+  evento_id INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+  zona_id INTEGER REFERENCES evento_zonas(id) ON DELETE SET NULL,
+  contenido_id INTEGER REFERENCES contenido(id) ON DELETE SET NULL,
+  articulo_id INTEGER NOT NULL REFERENCES articulos(id) ON DELETE CASCADE,
+  sitio_id INTEGER REFERENCES sitios(id) ON DELETE SET NULL,
+  talla TEXT,
+  cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+  recogido BOOLEAN NOT NULL DEFAULT false,
+  creado TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS evento_lineas_evento ON evento_lineas (evento_id);

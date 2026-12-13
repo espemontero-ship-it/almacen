@@ -3,7 +3,7 @@ import Cabecera from '../../components/Cabecera';
 import PantallaEvento from './PantallaEvento';
 import { idiomaActual } from '../../../lib/idioma';
 import { sesionActual } from '../../../lib/sesionActual';
-const { obtenerEvento } = require('../../../lib/eventos.cjs');
+const { obtenerEvento, lineasEvento } = require('../../../lib/eventos.cjs');
 
 export const dynamic = 'force-dynamic';
 
@@ -15,13 +15,14 @@ export default async function Evento({ params }) {
   const idioma = await idiomaActual();
   const evento = await obtenerEvento(Number(id));
   if (!evento) notFound();
+  const lineas = await lineasEvento(evento.id, idioma);
   const sesion = await sesionActual();
   const esAdmin = sesion?.rol === 'admin';
   return (
     <>
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido pagina-caja">
-        <PantallaEvento evento={evento} idioma={idioma} esAdmin={esAdmin} />
+        <PantallaEvento evento={evento} lineas={lineas} idioma={idioma} esAdmin={esAdmin} />
       </main>
     </>
   );

@@ -2125,3 +2125,30 @@ html body .esc.esc.cajas-filtros .ev-buscar { width: 140px; border-radius: 0; }
 @media (min-width: 900px) { .ev-barra > .cx-borrar-caja { margin-left: auto; } }
 .cx-tabla-caja.ev-tabla-zonas tbody td { height: 32px; }
 .ev-nombre-final { white-space: nowrap; }
+/* Evento: lista de recogida por zonas. Cada zona es un apartado (nombre ✎ ✕) con la tabla de la caja:
+   (hueco para Recogido) · Artículo · Cuántos · Caja · ✕. */
+.ev-zona-titulo { display: flex; align-items: center; gap: 6px; }
+.ev-zona-titulo .ev-quitar-zona { margin-left: 4px; }
+.ev-nada { margin: 4px 0 12px; }
+.cx-tabla-caja.ev-tabla-lineas { width: 100%; max-width: 760px; table-layout: fixed; }
+.cx-tabla-caja.ev-tabla-lineas th:nth-child(2) { width: auto; }
+.cx-tabla-caja.ev-tabla-lineas th:nth-child(3) { width: 80px; }
+.cx-tabla-caja.ev-tabla-lineas th:nth-child(4) { width: 110px; }
+.cx-tabla-caja.ev-tabla-lineas th:nth-child(5) { width: 44px; }
+.cx-tabla-caja.ev-tabla-lineas td:nth-child(3), .cx-tabla-caja.ev-tabla-lineas th:nth-child(3) { text-align: center; }
+.cx-tabla-caja.ev-tabla-lineas td:nth-child(5), .cx-tabla-caja.ev-tabla-lineas th:nth-child(5) { text-align: right; padding-right: 0; }
+.cx-tabla-caja.ev-tabla-lineas tbody td { height: 32px; }
+/* Preparar lista: la Lista del inicio con casilla, Cuántos y Zona. */
+.pl-casilla-foto { display: inline-flex; align-items: center; gap: 4px; }
+.pl-tabla th:nth-child(1) { width: 64px; }
+.pl-tabla th:nth-child(7) { width: 70px; }
+.pl-tabla th:nth-child(8) { width: 130px; }
+html body .esc.esc .pl-cuantos { width: 56px; height: 26px; min-height: 0; padding: 0 4px; font-size: 13px; text-align: right; border: var(--cb); border-radius: 0; }
+html body .esc.esc .pl-zona { width: 120px; height: 26px; min-height: 0; padding: 0 4px; font-size: 13px; border: var(--cb); border-radius: 0; }
+.pl-subfila td { color: var(--secundario); }
+.pl-volver { margin: 0 0 4px; }
+/* Preparar lista: filas de 32 como la Lista del inicio (casilla y campos más bajos). */
+html body .esc.esc .pl-tabla .cx-mover-casilla { width: 18px; height: 18px; min-height: 0; margin: 0; }
+html body .esc.esc .pl-tabla .pl-cuantos, html body .esc.esc .pl-tabla .pl-zona { height: 22px; }
+.pl-tabla tbody td { height: 32px; }
+html body .esc.esc .mover-barra .mover-barra-fila select { width: auto; min-width: 140px; }

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useOrden } from '../../components/Ordenar';
 
 const T = {
@@ -10,14 +11,18 @@ const T = {
     anadirZona: 'Añadir zona', nombreZona: 'Nombre de la zona', cambiarNombre: 'Cambiar el nombre', cambiarZona: n => `Cambiar el nombre de ${n}`,
     nombreEvento: 'Nombre del evento', guardar: 'Guardar', cancelar: 'Cancelar', borrarEvento: 'Borrar evento',
     confirmarBorrar: n => `¿Borrar «${n}»? Se podrá recuperar durante 30 días.`, si: 'Sí', no: 'No',
-    quitar: 'Quitar', confirmarQuitar: n => `¿Quitar la zona «${n}»?`, error: 'No se ha podido guardar.',
+    quitar: 'Quitar', quitarZona: 'Quitar la zona', confirmarQuitar: n => `¿Quitar la zona «${n}»?`, error: 'No se ha podido guardar.',
+    preparar: 'Preparar lista', articulo: 'Artículo', cuantos: 'Cuántos', caja: 'Caja', nada: 'Nada asignado todavía.', sinZonaTitulo: 'Sin zona',
+    confirmarQuitarLinea: n => `¿Quitar «${n}» de la lista?`,
   },
   en: {
     estado: 'Status', activo: 'Active', antiguo: 'Old', zona: 'Area', sinZonas: 'No areas.',
     anadirZona: 'Add area', nombreZona: 'Area name', cambiarNombre: 'Rename', cambiarZona: n => `Rename ${n}`,
     nombreEvento: 'Event name', guardar: 'Save', cancelar: 'Cancel', borrarEvento: 'Delete event',
     confirmarBorrar: n => `Delete “${n}”? It can be restored for 30 days.`, si: 'Yes', no: 'No',
-    quitar: 'Remove', confirmarQuitar: n => `Remove the area “${n}”?`, error: 'Could not be saved.',
+    quitar: 'Remove', quitarZona: 'Remove the area', confirmarQuitar: n => `Remove the area “${n}”?`, error: 'Could not be saved.',
+    preparar: 'Prepare list', articulo: 'Item', cuantos: 'How many', caja: 'Box', nada: 'Nothing assigned yet.', sinZonaTitulo: 'No area',
+    confirmarQuitarLinea: n => `Remove “${n}” from the list?`,
   },
 };
 
@@ -77,7 +82,7 @@ function Confirmar({ texto, x, alSi, alNo }) {
   );
 }
 
-export default function PantallaEvento({ evento, idioma, esAdmin }) {
+export default function PantallaEvento({ evento, lineas = [], idioma, esAdmin }) {
   const x = T[idioma === 'en' ? 'en' : 'es'];
   const router = useRouter();
   const [error, setError] = useState('');
@@ -91,29 +96,35 @@ export default function PantallaEvento({ evento, idioma, esAdmin }) {
     try { await enviar(cuerpo); router.refresh(); } catch (err) { setError(err.message || x.error); }
   }
 
-  const fila = z => (
-    <tr key={z.id}>
-      <td className="esc-c-foto" />
-      <td>
-        <span className="esc-flecha" />
-        <span className="esc-nombre">{z.nombre}</span>
-        {esAdmin && <button type="button" className="cx-editar-codigo" aria-label={x.cambiarZona(z.nombre)} title={x.cambiarNombre} onClick={() => setVentana({ tipo: 'zona', zona: z })}>✎</button>}
-      </td>
-      <td className="cx-td-aspa">
-        {esAdmin && <button type="button" className="inv-aspa" aria-label={`${x.quitar}: ${z.nombre}`} title={x.quitar} onClick={() => setVentana({ tipo: 'quitar', zona: z })}>✕</button>}
-      </td>
-    </tr>
-  );
-  const tabla = (parte, k) => (
-    <table key={k} className="esc-tabla esc-lista-B cx-tabla-caja ev-tabla-zonas">
+  // Lista de recogida: un bloque por zona (título con ✎ y ✕) y, dentro, una tabla como la de la caja:
+  // Artículo · Cuántos · Caja · ✕. Lo asignado sin zona va al final, en «Sin zona».
+  const bloques = [...ordenados.map(z => ({ zona: z, lineas: lineas.filter(l => l.zona_id === z.id) }))];
+  const sinZona = lineas.filter(l => !l.zona_id || !zonas.some(z => z.id === l.zona_id));
+  if (sinZona.length) bloques.push({ zona: null, lineas: sinZona });
+  const tablaLineas = ls => (
+    <table className="esc-tabla esc-lista-B cx-tabla-caja ev-tabla-lineas">
       <thead>
         <tr>
           <th className="esc-c-foto" />
-          <th>{titulo('zona', x.zona)}</th>
+          <th>{x.articulo}</th>
+          <th className="esc-num">{x.cuantos}</th>
+          <th>{x.caja}</th>
           <th className="cx-td-aspa" />
         </tr>
       </thead>
-      <tbody>{parte.map(fila)}</tbody>
+      <tbody>
+        {ls.map(l => (
+          <tr key={l.id}>
+            <td className="esc-c-foto" />
+            <td><span className="esc-flecha" /><span className="esc-nombre">{l.nombre}</span>{l.talla && <span className="esc-sub">{l.talla}</span>}</td>
+            <td className="esc-num">{l.cantidad}</td>
+            <td>{l.sitio_id ? <Link href={`/sitio/${l.sitio_id}`} className="enlace-caja">{l.codigo || l.sitio_nombre}</Link> : ''}</td>
+            <td className="cx-td-aspa">
+              {esAdmin && <button type="button" className="inv-aspa" aria-label={`${x.quitar}: ${l.nombre}`} title={x.quitar} onClick={() => setVentana({ tipo: 'quitarLinea', linea: l })}>✕</button>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
     </table>
   );
 
@@ -145,19 +156,21 @@ export default function PantallaEvento({ evento, idioma, esAdmin }) {
           )}
         </span>
         {esAdmin && <button type="button" className="boton-secundario" onClick={() => setVentana({ tipo: 'anadir' })}>{x.anadirZona}</button>}
+        {esAdmin && <Link href={`/eventos/${evento.id}/preparar`} className="boton-secundario">{x.preparar}</Link>}
         {esAdmin && <span className="cx-borrar-caja"><button type="button" className="boton-secundario" onClick={() => setVentana({ tipo: 'borrar' })}>{x.borrarEvento}</button></span>}
       </div>
       {error && <p className="error cx-leyenda-caja">{error}</p>}
-      {ordenados.length === 0 ? (
-        <p className="aviso cx-leyenda-caja">{x.sinZonas}</p>
-      ) : (
-        <div className="esc cx-tabla-envoltura">
-          <div className="solo-escritorio cx-tabla-dos">
-            {[ordenados.filter((_, k) => k % 2 === 0), ordenados.filter((_, k) => k % 2 === 1)].filter(p => p.length).map(tabla)}
-          </div>
-          <div className="solo-movil">{tabla(ordenados, 'movil')}</div>
-        </div>
-      )}
+      {zonas.length === 0 && <p className="aviso cx-leyenda-caja">{x.sinZonas}</p>}
+      {bloques.map(({ zona, lineas: ls }) => (
+        <section key={zona ? zona.id : 'sin'} className="ev-bloque-zona">
+          <h2 className="inv-apartado ev-zona-titulo">
+            {zona ? zona.nombre : x.sinZonaTitulo}
+            {zona && esAdmin && <button type="button" className="cx-editar-codigo" aria-label={x.cambiarZona(zona.nombre)} title={x.cambiarNombre} onClick={() => setVentana({ tipo: 'zona', zona })}>✎</button>}
+            {zona && esAdmin && <button type="button" className="inv-aspa ev-quitar-zona" aria-label={`${x.quitar}: ${zona.nombre}`} title={x.quitarZona} onClick={() => setVentana({ tipo: 'quitar', zona })}>✕</button>}
+          </h2>
+          {ls.length === 0 ? <p className="esc-gris ev-nada">{x.nada}</p> : <div className="esc cx-tabla-envoltura">{tablaLineas(ls)}</div>}
+        </section>
+      ))}
       {ventana?.tipo === 'nombre' && (
         <VentanaNombre titulo={x.cambiarNombre} etiqueta={x.nombreEvento} inicial={evento.nombre} x={x} alCerrar={cerrar}
           alGuardar={async nombre => { await enviar({ accion: 'renombrarEvento', id: evento.id, nombre }); router.refresh(); }} />
@@ -173,6 +186,10 @@ export default function PantallaEvento({ evento, idioma, esAdmin }) {
       {ventana?.tipo === 'quitar' && (
         <Confirmar texto={x.confirmarQuitar(ventana.zona.nombre)} x={x} alNo={cerrar}
           alSi={async () => { const id = ventana.zona.id; cerrar(); await accion({ accion: 'quitarZona', id }); }} />
+      )}
+      {ventana?.tipo === 'quitarLinea' && (
+        <Confirmar texto={x.confirmarQuitarLinea(ventana.linea.nombre)} x={x} alNo={cerrar}
+          alSi={async () => { const id = ventana.linea.id; cerrar(); await accion({ accion: 'quitarLinea', id }); }} />
       )}
       {ventana?.tipo === 'borrar' && (
         <Confirmar texto={x.confirmarBorrar(evento.nombre)} x={x} alNo={cerrar}

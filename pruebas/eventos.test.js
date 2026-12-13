@@ -95,3 +95,26 @@ describe('permisos de la lista de eventos', () => {
     expect((await POST(await peticion('admin', { accion: 'crearZona', eventoId: feria.id, nombre: 'Escenario' }))).status).toBe(200);
   });
 });
+
+describe('asignar a la lista de recogida', () => {
+  it('117. se asigna cuántos de una caja (y talla) a una zona; no más de lo que hay; la lista sale con caja y zona', async () => {
+    const { query } = db();
+    const ed = requerir('../lib/edicion.cjs');
+    const ADMIN = { id: ids.admin, nombre: 'Persona admin' };
+    const caja = (await ed.crearCaja({ letra: 'Q', numero: 7, nombre: 'eventos' }, ADMIN)).id;
+    const foco = (await ed.crearArticulo({ es: 'Foco', en: 'Spotlight', sitioId: caja, cantidad: 4 }, ADMIN)).articuloId;
+    const fila = (await query('SELECT id FROM contenido WHERE sitio_id = $1 AND articulo_id = $2', [caja, foco])).rows[0].id;
+    const evento = await ev().crearEvento('Feria de prueba');
+    const zona = await ev().crearZona(evento.id, 'Escenario');
+    await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 5, zonaId: zona.id }])).rejects.toThrow('más de lo que hay');
+    await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 0, zonaId: zona.id }])).rejects.toThrow('Falta cuántos');
+    expect(await ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 4, zonaId: zona.id }])).toEqual({ asignadas: 1 });
+    const lineas = await ev().lineasEvento(evento.id, 'es');
+    expect(lineas).toHaveLength(1);
+    expect(lineas[0]).toMatchObject({ nombre: 'Foco', cantidad: 4, codigo: 'Q7', zona_id: zona.id, recogido: false });
+    expect((await query('SELECT cantidad FROM contenido WHERE id = $1', [fila])).rows[0].cantidad).toBe(4);
+    expect((await POST(await peticion('editor', { accion: 'asignar', eventoId: evento.id, lineas: [] }))).status).toBe(403);
+    await ev().quitarLinea(lineas[0].id);
+    expect(await ev().lineasEvento(evento.id, 'es')).toHaveLength(0);
+  });
+});
