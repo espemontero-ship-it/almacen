@@ -167,3 +167,18 @@ CREATE TABLE IF NOT EXISTS revision_presentes (
 
 -- Inventarios: qué cajas abarca (general, por tipos o cajas sueltas), para enseñarlo en la pantalla Inventario.
 ALTER TABLE inventarios ADD COLUMN IF NOT EXISTS detalle JSONB NOT NULL DEFAULT '{}';
+
+-- Eventos (listas de recogida): nombre, Activo / Antiguo, papelera; zonas escritas en cada evento.
+CREATE TABLE IF NOT EXISTS eventos (
+  id SERIAL PRIMARY KEY,
+  nombre TEXT NOT NULL,
+  estado TEXT NOT NULL DEFAULT 'activo' CHECK (estado IN ('activo', 'antiguo')),
+  creado TIMESTAMPTZ NOT NULL DEFAULT now(),
+  borrado TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS evento_zonas (
+  id SERIAL PRIMARY KEY,
+  evento_id INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+  nombre TEXT NOT NULL
+);

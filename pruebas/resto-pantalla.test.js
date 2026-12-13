@@ -70,16 +70,16 @@ describe('cabecera del móvil', () => {
     render(<CabeceraMovil idioma="es" textos={t} puedeEditar={false} esAdmin={false} haySesion={false} />);
     expect(enlaces()).toEqual(['Almacén']);
     fireEvent.click(screen.getByRole('button', { name: /Menú/ }));
-    expect(enlaces()).toEqual(['Almacén', 'Artículos', 'Cajas', 'Historial', 'Entrar']);
+    expect(enlaces()).toEqual(['Almacén', 'Artículos', 'Cajas', 'Eventos', 'Historial', 'Entrar']);
   });
 
-  it('65. orden: Artículos, Cajas, Inventario (con sesión), Historial, Usuarios (solo administración) y Salir; ya no está + Crear caja', () => {
+  it('65. orden: Artículos, Cajas, Eventos, Inventario (con sesión), Historial, Usuarios (solo administración) y Salir; ya no está + Crear caja', () => {
     const { rerender } = render(<CabeceraMovil idioma="es" textos={t} puedeEditar esAdmin={false} haySesion />);
     fireEvent.click(screen.getByRole('button', { name: /Menú/ }));
-    expect(enlaces()).toEqual(['Almacén', 'Artículos', 'Cajas', 'Inventario', 'Historial']);
+    expect(enlaces()).toEqual(['Almacén', 'Artículos', 'Cajas', 'Eventos', 'Inventario', 'Historial']);
     expect(screen.getByRole('button', { name: 'Salir' })).toBeTruthy();
     rerender(<CabeceraMovil idioma="es" textos={t} puedeEditar esAdmin haySesion />);
-    expect(enlaces()).toEqual(['Almacén', 'Artículos', 'Cajas', 'Inventario', 'Historial', 'Usuarios']);
+    expect(enlaces()).toEqual(['Almacén', 'Artículos', 'Cajas', 'Eventos', 'Inventario', 'Historial', 'Usuarios']);
   });
 });
 
