@@ -14,7 +14,7 @@ import { useOrden } from '../../../components/Ordenar';
 const CLAVES = {
   articulo: g => `${g.nombre} ${g.ordenTalla}`,
   total: g => g.total,
-  cajas: g => g.textoCajas,
+  disponibles: g => g.libre,
   estado: g => g.rotos,
   etiquetas: g => g.etiquetas.join(' · '),
 };
@@ -27,17 +27,19 @@ function agrupar(filas) {
     const clave = `${f.articulo_id}|${f.talla || ''}`;
     let g = grupos.get(clave);
     if (!g) {
-      g = { clave, articuloId: f.articulo_id, nombre: f.nombre, talla: f.talla, foto_url: f.foto_url, etiquetas: f.etiquetas, total: 0, rotos: 0, cajas: [] };
+      g = { clave, articuloId: f.articulo_id, nombre: f.nombre, talla: f.talla, foto_url: f.foto_url, etiquetas: f.etiquetas, total: 0, libre: 0, rotos: 0, cajas: [] };
       grupos.set(clave, g);
     }
+    const libre = Math.max(0, f.cantidad - (f.asignado || 0)); // lo que queda sin asignar en los eventos activos
     g.total += f.cantidad;
+    g.libre += libre;
     g.rotos += f.rotos;
-    g.cajas.push({ fila: f.id, texto: f.codigo || f.sitio_nombre, cantidad: f.cantidad, rotos: f.rotos });
+    g.cajas.push({ fila: f.id, texto: f.codigo || f.sitio_nombre, cantidad: f.cantidad, libre, rotos: f.rotos });
     if (f.talla) tallasDe.set(f.articulo_id, [...(tallasDe.get(f.articulo_id) || []), f.talla]);
   }
   return [...grupos.values()].map(g => {
     const orden = ordenarTallas([...new Set(tallasDe.get(g.articuloId) || [])]);
-    const cajas = [...g.cajas].sort((a, b) => b.cantidad - a.cantidad);
+    const cajas = [...g.cajas].sort((a, b) => b.libre - a.libre || b.cantidad - a.cantidad);
     return { ...g, cajas, ordenTalla: String(orden.indexOf(g.talla)).padStart(3, '0'), textoCajas: cajas.map(c => c.texto).join(', ') };
   }).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es', { sensitivity: 'base', ignorePunctuation: true }) || x.ordenTalla.localeCompare(y.ordenTalla));
 }
@@ -48,8 +50,8 @@ function repartoAuto(g, cuantos) {
   const r = new Map();
   for (const c of g.cajas) {
     if (quedan <= 0) break;
-    const n = Math.min(c.cantidad, quedan);
-    r.set(c.fila, n);
+    const n = Math.min(c.libre, quedan);
+    if (n > 0) r.set(c.fila, n);
     quedan -= n;
   }
   return r;
@@ -69,14 +71,14 @@ const X = {
     elegidos: n => `${n} ${n === 1 ? 'elegido' : 'elegidos'}`, cancelar: 'Cancelar', asignar: 'Asignar', elegirTodos: 'Elegir todos',
     elegir: n => `Elegir ${n}`, ponerZona: 'Zona para los elegidos', faltaCuantos: 'Falta «Cuántos» en alguna fila elegida.',
     hecho: n => `${n} ${n === 1 ? 'línea asignada' : 'líneas asignadas'}.`, error: 'No se ha podido asignar.', sinZonas: 'Este evento no tiene zonas todavía.',
-    deCaja: (n, c) => `${n} de ${c}`, demasiados: n => `Hay ${n}.`,
+    deCaja: (n, c) => `${n} de ${c}`, disponibles: 'Disponibles',
   },
   en: {
     titulo: n => `Prepare list · ${n}`, volver: '‹ Back to the event', cuantos: 'How many', zona: 'Area', sinZona: '—',
     elegidos: n => `${n} chosen`, cancelar: 'Cancel', asignar: 'Assign', elegirTodos: 'Choose all',
     elegir: n => `Choose ${n}`, ponerZona: 'Area for the chosen', faltaCuantos: '“How many” is missing in a chosen row.',
     hecho: n => `${n} ${n === 1 ? 'line assigned' : 'lines assigned'}.`, error: 'Could not be assigned.', sinZonas: 'This event has no areas yet.',
-    deCaja: (n, c) => `${n} from ${c}`, demasiados: n => `There are ${n}.`,
+    deCaja: (n, c) => `${n} from ${c}`, disponibles: 'Available',
   },
 };
 
@@ -112,26 +114,22 @@ export default function PrepararLista({ evento, filas, idioma }) {
     const v = valor(g);
     if (v.manual) return v.manual;
     const n = Number(v.cuantos);
-    return Number.isInteger(n) && n > 0 ? repartoAuto(g, Math.min(n, g.total)) : new Map();
-  };
-  const textoReparto = g => {
-    const r = reparto(g);
-    const partes = g.cajas.filter(c => r.get(c.fila) > 0).map(c => `${c.texto} ${r.get(c.fila)}`);
-    return partes.length ? `→ ${partes.join(' · ')}` : '';
+    return Number.isInteger(n) && n > 0 ? repartoAuto(g, Math.min(n, g.libre)) : new Map();
   };
   const poner = (g, cambios) => setValores(p => { const m = new Map(p); m.set(g.clave, { ...(p.get(g.clave) || { cuantos: '', zona: '', manual: null }), ...cambios }); return m; });
 
-  function marcar(lista, si) {
+  function marcar(todosLista, si) {
+    const lista = todosLista.filter(g => g.libre > 0);
     setElegidos(p => { const n = new Set(p); lista.forEach(g => (si ? n.add(g.clave) : n.delete(g.clave))); return n; });
     if (si) {
       setValores(p => {
         const m = new Map(p);
-        lista.forEach(g => { const v = p.get(g.clave) || { cuantos: '', zona: '', manual: null }; if (!v.cuantos) m.set(g.clave, { ...v, cuantos: String(g.total), manual: null }); });
+        lista.forEach(g => { const v = p.get(g.clave) || { cuantos: '', zona: '', manual: null }; if (!v.cuantos) m.set(g.clave, { ...v, cuantos: String(g.libre), manual: null }); });
         return m;
       });
     }
   }
-  const todosElegidos = ordenados.length > 0 && ordenados.every(g => elegidos.has(g.clave));
+  const todosElegidos = ordenados.some(g => g.libre > 0) && ordenados.every(g => g.libre === 0 || elegidos.has(g.clave));
 
   function abrir(clave) {
     setAbiertos(p => { const n = new Set(p); if (n.has(clave)) n.delete(clave); else n.add(clave); return n; });
@@ -139,7 +137,7 @@ export default function PrepararLista({ evento, filas, idioma }) {
 
   function cambiarDeCaja(g, fila, texto) {
     const actual = new Map(reparto(g));
-    const n = Math.max(0, Math.min(Number(texto) || 0, g.cajas.find(c => c.fila === fila).cantidad));
+    const n = Math.max(0, Math.min(Number(texto) || 0, g.cajas.find(c => c.fila === fila).libre));
     actual.set(fila, n);
     const suma = [...actual.values()].reduce((a, b) => a + b, 0);
     poner(g, { manual: actual, cuantos: String(suma) });
@@ -219,11 +217,11 @@ export default function PrepararLista({ evento, filas, idioma }) {
               <th className="esc-c-foto"><input type="checkbox" className="cx-mover-casilla" aria-label={x.elegirTodos} checked={todosElegidos} onChange={e => marcar(ordenados, e.target.checked)} /></th>
               <th>{titulo('articulo', t.articulo)}</th>
               <th className="esc-num">{titulo('total', t.total)}</th>
-              <th>{titulo('cajas', t.cajas)}</th>
-              <th>{titulo('estado', t.estado)}</th>
-              <th>{titulo('etiquetas', t.etiquetas)}</th>
+              <th className="esc-num">{titulo('disponibles', x.disponibles)}</th>
               <th className="esc-num">{x.cuantos}</th>
               <th>{x.zona}</th>
+              <th>{titulo('estado', t.estado)}</th>
+              <th>{titulo('etiquetas', t.etiquetas)}</th>
             </tr>
           </thead>
           <tbody>
@@ -238,7 +236,7 @@ export default function PrepararLista({ evento, filas, idioma }) {
                   <tr className={varias ? 'esc-fila-desplegable' : undefined} onClick={varias ? () => abrir(g.clave) : undefined}>
                     <td className="esc-c-foto" onClick={e => e.stopPropagation()}>
                       <span className="pl-casilla-foto">
-                        <input type="checkbox" className="cx-mover-casilla" aria-label={x.elegir(nombreDe(g))} checked={elegido} onChange={e => marcar([g], e.target.checked)} />
+                        <input type="checkbox" className="cx-mover-casilla" aria-label={x.elegir(nombreDe(g))} checked={elegido} disabled={g.libre === 0} onChange={e => marcar([g], e.target.checked)} />
                         <Img url={g.foto_url} nombre={g.nombre} />
                       </span>
                     </td>
@@ -248,13 +246,11 @@ export default function PrepararLista({ evento, filas, idioma }) {
                       {g.talla && <span className="esc-sub">{t.talla} {g.talla}</span>}
                     </td>
                     <td className="esc-num"><strong>{g.total}</strong></td>
-                    <td className="esc-gris">{elegido && textoReparto(g) ? <span className="pl-reparto">{textoReparto(g)}</span> : g.textoCajas}</td>
-                    <td className={g.rotos > 0 ? 'estado-roto' : 'esc-gris'}>{estadoTexto(g)}</td>
-                    <td className="esc-gris">{g.etiquetas.join(' · ')}</td>
+                    <td className="esc-num">{g.libre}</td>
                     <td className="esc-num" onClick={e => e.stopPropagation()}>
-                      <input type="number" inputMode="numeric" min={1} max={g.total} className="pl-cuantos" aria-label={`${x.cuantos} ${nombreDe(g)}`}
+                      <input type="number" inputMode="numeric" min={1} max={g.libre} disabled={g.libre === 0} className="pl-cuantos" aria-label={`${x.cuantos} ${nombreDe(g)}`}
                         value={v.cuantos}
-                        onChange={e => { poner(g, { cuantos: e.target.value, manual: null }); if (Number(e.target.value) > 0) setElegidos(p => new Set(p).add(g.clave)); }} />
+                        onChange={e => { const n = Math.min(Number(e.target.value) || 0, g.libre); poner(g, { cuantos: e.target.value === '' ? '' : String(n), manual: null }); if (Number(e.target.value) > 0) setElegidos(p => new Set(p).add(g.clave)); }} />
                     </td>
                     <td onClick={e => e.stopPropagation()}>
                       <select className="pl-zona" aria-label={`${x.zona} ${nombreDe(g)}`} value={v.zona} onChange={e => poner(g, { zona: e.target.value })}>
@@ -262,19 +258,21 @@ export default function PrepararLista({ evento, filas, idioma }) {
                         {evento.zonas.map(z => <option key={z.id} value={z.id}>{z.nombre}</option>)}
                       </select>
                     </td>
+                    <td className={g.rotos > 0 ? 'estado-roto' : 'esc-gris'}>{estadoTexto(g)}</td>
+                    <td className="esc-gris">{g.etiquetas.join(' · ')}</td>
                   </tr>
                   {varias && abierto && g.cajas.map(c => (
                     <tr key={c.fila} className="pl-subfila">
                       <td className="esc-c-foto" />
                       <td><span className="esc-flecha" /><strong>{c.texto}</strong></td>
                       <td className="esc-num">{c.cantidad}</td>
-                      <td className="esc-gris">{c.texto}</td>
-                      <td className={c.rotos > 0 ? 'estado-roto' : 'esc-gris'}>{c.rotos > 0 ? t.rotos(c.rotos) : ''}</td>
-                      <td />
+                      <td className="esc-num">{c.libre}</td>
                       <td className="esc-num">
-                        <input type="number" inputMode="numeric" min={0} max={c.cantidad} className="pl-cuantos" aria-label={x.deCaja(x.cuantos, c.texto)}
+                        <input type="number" inputMode="numeric" min={0} max={c.libre} disabled={c.libre === 0} className="pl-cuantos" aria-label={x.deCaja(x.cuantos, c.texto)}
                           value={r.get(c.fila) || ''} onChange={e => cambiarDeCaja(g, c.fila, e.target.value)} />
                       </td>
+                      <td />
+                      <td className={c.rotos > 0 ? 'estado-roto' : 'esc-gris'}>{c.rotos > 0 ? t.rotos(c.rotos) : ''}</td>
                       <td />
                     </tr>
                   ))}

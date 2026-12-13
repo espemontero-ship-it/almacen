@@ -106,7 +106,7 @@ describe('asignar a la lista de recogida', () => {
     const fila = (await query('SELECT id FROM contenido WHERE sitio_id = $1 AND articulo_id = $2', [caja, foco])).rows[0].id;
     const evento = await ev().crearEvento('Feria de prueba');
     const zona = await ev().crearZona(evento.id, 'Escenario');
-    await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 5, zonaId: zona.id }])).rejects.toThrow('más de lo que hay');
+    await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 5, zonaId: zona.id }])).rejects.toThrow('Solo quedan 4');
     await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 0, zonaId: zona.id }])).rejects.toThrow('Falta cuántos');
     expect(await ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 4, zonaId: zona.id }])).toEqual({ asignadas: 1 });
     const lineas = await ev().lineasEvento(evento.id, 'es');
@@ -116,5 +116,27 @@ describe('asignar a la lista de recogida', () => {
     expect((await POST(await peticion('editor', { accion: 'asignar', eventoId: evento.id, lineas: [] }))).status).toBe(403);
     await ev().quitarLinea(lineas[0].id);
     expect(await ev().lineasEvento(evento.id, 'es')).toHaveLength(0);
+  });
+});
+
+describe('no se asigna dos veces lo mismo', () => {
+  it('118. lo asignado en cualquier evento activo se descuenta; un evento antiguo deja de contar', async () => {
+    const { query } = db();
+    const ed = requerir('../lib/edicion.cjs');
+    const ADMIN = { id: ids.admin, nombre: 'Persona admin' };
+    const caja = (await ed.crearCaja({ letra: 'Q', numero: 8 }, ADMIN)).id;
+    const silla = (await ed.crearArticulo({ es: 'Silla', en: 'Chair', sitioId: caja, cantidad: 5 }, ADMIN)).articuloId;
+    const fila = (await query('SELECT id FROM contenido WHERE sitio_id = $1 AND articulo_id = $2', [caja, silla])).rows[0].id;
+    const a = await ev().crearEvento('Boda A');
+    const b = await ev().crearEvento('Boda B');
+    expect(await ev().asignar(a.id, [{ contenidoId: fila, cantidad: 3 }])).toEqual({ asignadas: 1 });
+    await expect(ev().asignar(a.id, [{ contenidoId: fila, cantidad: 3 }])).rejects.toThrow('Solo quedan 2');
+    await expect(ev().asignar(b.id, [{ contenidoId: fila, cantidad: 1 }, { contenidoId: fila, cantidad: 2 }])).rejects.toThrow('Solo quedan 1');
+    expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 2 }])).toEqual({ asignadas: 1 });
+    await expect(ev().asignar(b.id, [{ contenidoId: fila, cantidad: 1 }])).rejects.toThrow('asignado entero');
+    expect((await ev().asignadoPorContenido()).get(fila)).toBe(5);
+    await ev().cambiarEstado(a.id, 'antiguo');
+    expect((await ev().asignadoPorContenido()).get(fila)).toBe(2);
+    expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 3 }])).toEqual({ asignadas: 1 });
   });
 });

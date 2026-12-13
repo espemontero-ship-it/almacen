@@ -494,3 +494,6 @@ Una sola guía (aprobada por ella el 2026-11-28). Describe la web tal como está
 - Sin decidir todavía (ella lo verá primero en la web): si Preparar lista enseña lo ya asignado, cajas enteras, columnas de la lista del evento, el check de Recogido, el desplegable "Evento:" del inicio.
 - Pruebas: 134 (nueva: asignar a la lista de recogida).
 - Subido: Preparar lista y lista de recogida por zonas. Tabla evento_lineas creada vacía en la base de la web. Ella pidió subirlo sin capturas ("no me mandas capturas, lo subes"); mirado antes en su Chrome.
+- Preparar lista: ya no deja asignar indefinidamente. Lo asignado en todos los eventos activos se descuenta (decidido por ella); un evento antiguo deja de contar. Columnas (pedido por ella): casilla · Artículo · Total · Disponibles · Cuántos · Zona · Estado · Etiquetas; quitada la columna Cajas ("me da igual"), con ella se va el texto del reparto entre cajas (el reparto se sigue viendo con ▸). Con 0 disponibles la fila no se puede marcar.
+- Pruebas: 135 (nueva: no se asigna dos veces lo mismo).
+- Subido: Disponibles y nuevo orden de columnas en Preparar lista.

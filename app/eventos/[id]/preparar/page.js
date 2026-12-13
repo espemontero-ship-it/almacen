@@ -3,7 +3,7 @@ import Cabecera from '../../../components/Cabecera';
 import PrepararLista from './PrepararLista';
 import { idiomaActual } from '../../../../lib/idioma';
 import { sesionActual } from '../../../../lib/sesionActual';
-const { obtenerEvento } = require('../../../../lib/eventos.cjs');
+const { obtenerEvento, asignadoPorContenido } = require('../../../../lib/eventos.cjs');
 const { listarTodo } = require('../../../../lib/datos.cjs');
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,9 @@ export default async function Preparar({ params }) {
   const idioma = await idiomaActual();
   const evento = await obtenerEvento(Number(id));
   if (!evento) notFound();
-  const filas = await listarTodo(idioma);
+  const asignado = await asignadoPorContenido();
+  // Lo ya asignado en los eventos activos se descuenta: cada fila trae cuánto queda sin asignar.
+  const filas = (await listarTodo(idioma)).map(f => ({ ...f, asignado: asignado.get(f.id) || 0 }));
   return (
     <>
       <Cabecera volver idioma={idioma} />
