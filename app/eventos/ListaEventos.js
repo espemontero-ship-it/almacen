@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useOrden } from '../components/Ordenar';
 
@@ -12,17 +13,15 @@ const T = {
     titulo: 'Eventos', evento: 'Evento', estado: 'Estado', activos: 'Activos', antiguos: 'Antiguos', todos: 'Todos', buscar: 'Buscar',
     activo: 'Activo', antiguo: 'Antiguo', nombreNuevo: 'Nombre del evento', crear: '+ Crear evento', crearTitulo: 'Crear evento', guardar: 'Crear', cancelar: 'Cancelar', borrar: 'Borrar',
     confirmarBorrar: n => `¿Borrar «${n}»? Se podrá recuperar durante 30 días.`, si: 'Sí, borrar', no: 'No',
-    zonas: 'Zonas', sinZonas: 'Sin zonas', zonaNueva: 'Nueva zona', anadirZona: '+ Zona', quitar: 'Quitar',
     vacio: 'No hay eventos.', borrados: 'Borrados (últimos 30 días)', recuperar: 'Recuperar',
-    abrir: n => `Ver zonas de ${n}`, error: 'No se ha podido guardar.',
+    error: 'No se ha podido guardar.',
   },
   en: {
     titulo: 'Events', evento: 'Event', estado: 'Status', activos: 'Active', antiguos: 'Old', todos: 'All', buscar: 'Search',
     activo: 'Active', antiguo: 'Old', nombreNuevo: 'Event name', crear: '+ New event', crearTitulo: 'New event', guardar: 'Create', cancelar: 'Cancel', borrar: 'Delete',
     confirmarBorrar: n => `Delete “${n}”? It can be restored for 30 days.`, si: 'Yes, delete', no: 'No',
-    zonas: 'Areas', sinZonas: 'No areas', zonaNueva: 'New area', anadirZona: '+ Area', quitar: 'Remove',
     vacio: 'No events.', borrados: 'Deleted (last 30 days)', recuperar: 'Restore',
-    abrir: n => `Show areas of ${n}`, error: 'Could not be saved.',
+    error: 'Could not be saved.',
   },
 };
 
@@ -37,60 +36,10 @@ async function enviar(cuerpo) {
   return d;
 }
 
-// Texto que se cambia con doble clic (o doble toque): se escribe encima; Enter o salir guarda, Esc cancela.
-function DobleClic({ valor, puedeEditar, onGuardar, className }) {
-  const [editando, setEditando] = useState(false);
-  const caja = useRef(null);
-  const hecho = useRef(false);
-
-  useEffect(() => {
-    if (!editando || !caja.current) return;
-    const el = caja.current;
-    el.focus();
-    const rango = document.createRange();
-    rango.selectNodeContents(el);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(rango);
-  }, [editando]);
-
-  if (!puedeEditar || !editando) {
-    return (
-      <span className={className} onDoubleClick={puedeEditar ? () => { hecho.current = false; setEditando(true); } : undefined}>
-        {valor}
-      </span>
-    );
-  }
-  function terminar(guardar) {
-    if (hecho.current) return;
-    hecho.current = true;
-    const nuevo = (caja.current?.textContent || '').replace(/\s+/g, ' ').trim();
-    setEditando(false);
-    if (guardar && nuevo && nuevo !== valor) onGuardar(nuevo);
-  }
-  return (
-    <span
-      ref={caja}
-      className={`${className || ''} nombre-editando`}
-      contentEditable
-      suppressContentEditableWarning
-      onBlur={() => terminar(true)}
-      onKeyDown={e => {
-        if (e.key === 'Enter') { e.preventDefault(); terminar(true); }
-        if (e.key === 'Escape') { e.preventDefault(); terminar(false); }
-      }}
-    >
-      {valor}
-    </span>
-  );
-}
-
-// Fila como las de Cajas: nombre (al pulsarlo se despliegan las zonas debajo; doble clic lo cambia),
-// Estado en un desplegable como el de Llenado, y el aspa ✕ para borrar, con confirmación.
+// Fila como las de Cajas: el nombre lleva a la pantalla del evento (como la caja), Estado en un desplegable
+// como el de Llenado, y el aspa ✕ para borrar, con confirmación.
 function Evento({ e, x, esAdmin, alCambiar, setError }) {
-  const [abierto, setAbierto] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
-  const [zonaNueva, setZonaNueva] = useState('');
 
   const accion = async cuerpo => {
     setError('');
@@ -99,17 +48,7 @@ function Evento({ e, x, esAdmin, alCambiar, setError }) {
 
   return (
     <li className="lista-cajas-fila ev-fila">
-      <span
-        role="button"
-        tabIndex={0}
-        className="lista-cajas-nombre ev-abrir"
-        aria-expanded={abierto}
-        aria-label={x.abrir(e.nombre)}
-        onClick={() => setAbierto(!abierto)}
-        onKeyDown={ev => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); setAbierto(!abierto); } }}
-      >
-        <DobleClic valor={e.nombre} puedeEditar={esAdmin} className="ev-nombre" onGuardar={nombre => accion({ accion: 'renombrarEvento', id: e.id, nombre })} />
-      </span>
+      <Link href={`/eventos/${e.id}`} className="lista-cajas-nombre ev-nombre">{e.nombre}</Link>
       {esAdmin ? (
         <>
           <span>
@@ -126,35 +65,6 @@ function Evento({ e, x, esAdmin, alCambiar, setError }) {
         </>
       ) : (
         <span className="lista-cajas-llenado">{x[e.estado]}</span>
-      )}
-      {abierto && (
-        <div className="ev-zonas">
-          {e.zonas.length === 0 && <p className="lista-cajas-llenado">{x.sinZonas}</p>}
-          {e.zonas.length > 0 && (
-            <ul className="ev-zonas-lista">
-              {e.zonas.map(z => (
-                <li key={z.id} className="ev-zona">
-                  <DobleClic valor={z.nombre} puedeEditar={esAdmin} className="ev-zona-nombre" onGuardar={nombre => accion({ accion: 'renombrarZona', id: z.id, nombre })} />
-                  {esAdmin && <button type="button" className="cx-quitar" onClick={() => accion({ accion: 'quitarZona', id: z.id })}>{x.quitar}</button>}
-                </li>
-              ))}
-            </ul>
-          )}
-          {esAdmin && (
-            <form
-              className="esc esc-filtros cajas-filtros"
-              onSubmit={async ev => {
-                ev.preventDefault();
-                if (!zonaNueva.trim()) return;
-                await accion({ accion: 'crearZona', eventoId: e.id, nombre: zonaNueva });
-                setZonaNueva('');
-              }}
-            >
-              <input className="cajas-fecha" value={zonaNueva} onChange={ev => setZonaNueva(ev.target.value)} placeholder={x.zonaNueva} aria-label={x.zonaNueva} />
-              <button type="submit" className="boton-secundario cajas-boton-borradas">{x.anadirZona}</button>
-            </form>
-          )}
-        </div>
       )}
       {confirmar && (
         <div className="dialogo-fondo" role="dialog" aria-modal="true">

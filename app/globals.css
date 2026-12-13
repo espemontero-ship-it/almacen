@@ -2105,15 +2105,9 @@ html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height:
   html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height: 28px; padding: 0 4px; font-size: 12px; }
 }
 /* Eventos: la tabla de Cajas tal cual (pedido por ella). Columnas: Evento · Estado · ✕ (✕ solo administración).
-   Al pulsar el nombre, las zonas se despliegan debajo de la fila. */
+   El nombre lleva a la pantalla del evento (como una caja), donde están sus zonas. */
 .cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 100px; }
 .cajas-tabla.cajas-tabla-edicion.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 100px 26px; }
-.ev-abrir { cursor: pointer; }
-.ev-zonas { grid-column: 1 / -1; padding: 0 0 8px 16px; display: flex; flex-direction: column; gap: 4px; }
-.ev-zonas-lista { list-style: none; margin: 0; padding: 0; }
-.lista-cajas .ev-zonas-lista li { border-bottom: 0; }
-.ev-zona { display: flex; align-items: center; gap: 12px; min-height: 30px; }
-.ev-zonas .cajas-filtros { margin: 0; }
 .ev-titulo { font-size: 0.875em; font-weight: 400; margin: 24px 0 8px; color: var(--secundario); }
 @media (max-width: 899px) {
   html body .cajas-tabla.ev-tabla > li { grid-template-columns: minmax(0, 1fr) 80px; gap: 6px; }
@@ -2122,3 +2116,12 @@ html body .cajas-tabla-borradas .historial-recuperar { height: 28px; min-height:
 /* Eventos: Buscar con el mismo alto y borde que los desplegables de los filtros de Cajas. */
 html body .esc.esc.cajas-filtros .ev-buscar { width: 140px; border-radius: 0; }
 @media (max-width: 899px) { html body .esc.esc.cajas-filtros .ev-buscar { width: 110px; } }
+/* Pantalla de un evento: la tabla de zonas con las columnas de la de la caja (casilla vacía · Zona · ✕),
+   y "Borrar evento" a la derecha como "Borrar caja". */
+.cx-tabla-caja.ev-tabla-zonas th:nth-child(2) { width: 320px; }
+.cx-tabla-caja.ev-tabla-zonas th:nth-child(3) { width: 44px; }
+.cx-tabla-caja.ev-tabla-zonas td:nth-child(3), .cx-tabla-caja.ev-tabla-zonas th:nth-child(3) { text-align: right; padding-right: 0; }
+.cx-tabla-dos .cx-tabla-caja.ev-tabla-zonas th:nth-child(2) { width: auto; }
+@media (min-width: 900px) { .ev-barra > .cx-borrar-caja { margin-left: auto; } }
+.cx-tabla-caja.ev-tabla-zonas tbody td { height: 32px; }
+.ev-nombre-final { white-space: nowrap; }

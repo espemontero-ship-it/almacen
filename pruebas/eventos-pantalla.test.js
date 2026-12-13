@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import ListaEventos from '../app/eventos/ListaEventos.js';
+import PantallaEvento from '../app/eventos/[id]/PantallaEvento.js';
 import Escritorio from '../app/components/Escritorio.js';
 import CabeceraMovil from '../app/components/CabeceraMovil.js';
 import { FILAS, redDeMentira } from './ayuda-pantalla.js';
@@ -38,26 +39,18 @@ describe('lista de eventos', () => {
     expect(container.textContent).toContain('No hay eventos.');
   });
 
-  it('102. al desplegar un evento salen sus zonas', () => {
-    const { container } = render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin={false} />);
-    expect(container.querySelector('.ev-zonas')).toBe(null);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver zonas de Feria de Cuenca' }));
-    expect([...container.querySelectorAll('.ev-zona-nombre')].map(z => z.textContent)).toEqual(['Taberna', 'Escenario']);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver zonas de Larp de primavera' }));
-    expect(container.textContent).toContain('Sin zonas');
+  it('102. el nombre de cada evento lleva a su pantalla, como en Cajas', () => {
+    render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin={false} />);
+    expect(screen.getByRole('link', { name: 'Feria de Cuenca' }).getAttribute('href')).toBe('/eventos/1');
+    expect(screen.queryByText('Taberna')).toBe(null);
   });
 
-  it('103. quien no es de administración no ve botones ni puede cambiar nombres', () => {
+  it('103. quien no es de administración no ve botones', () => {
     const { container } = render(<ListaEventos eventos={EVENTOS} borrados={BORRADOS} idioma="es" esAdmin={false} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver zonas de Feria de Cuenca' }));
     expect(screen.queryByText('+ Crear evento')).toBe(null);
     expect(screen.queryByRole('button', { name: 'Borrar' })).toBe(null);
-    expect(screen.queryByRole('button', { name: 'Quitar' })).toBe(null);
-    expect(screen.queryByText('+ Zona')).toBe(null);
     expect(screen.queryByText('Borrados (últimos 30 días)')).toBe(null);
     expect(container.querySelector('.ev-fila').textContent).toContain('Activo');
-    fireEvent.doubleClick(screen.getByText('Feria de Cuenca'));
-    expect(container.querySelector('.nombre-editando')).toBe(null);
   });
 
   it('104. administración crea un evento: + Crear evento abre una ventana con el nombre', async () => {
@@ -69,20 +62,6 @@ describe('lista de eventos', () => {
     await waitFor(() => expect(red).toHaveLength(1));
     expect(red[0].cuerpo).toEqual({ accion: 'crearEvento', nombre: 'Larp de verano' });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
-  });
-
-  it('105. cambia el nombre con doble clic y Enter; con Esc no cambia nada', async () => {
-    const red = redDeMentira();
-    const { container } = render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin />);
-    fireEvent.doubleClick(screen.getByText('Feria de Cuenca'));
-    const caja = container.querySelector('.nombre-editando');
-    caja.textContent = 'Feria de Toledo';
-    fireEvent.keyDown(caja, { key: 'Enter' });
-    await waitFor(() => expect(red).toHaveLength(1));
-    expect(red[0].cuerpo).toEqual({ accion: 'renombrarEvento', id: 1, nombre: 'Feria de Toledo' });
-    fireEvent.doubleClick(screen.getByText('Larp de primavera'));
-    fireEvent.keyDown(container.querySelector('.nombre-editando'), { key: 'Escape' });
-    expect(red).toHaveLength(1);
   });
 
   it('106. cambia el estado con el desplegable, como el llenado en Cajas', async () => {
@@ -107,25 +86,6 @@ describe('lista de eventos', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sí, borrar' }));
     await waitFor(() => expect(red).toHaveLength(1));
     expect(red[0].cuerpo).toEqual({ accion: 'borrarEvento', id: 1 });
-  });
-
-  it('108. zonas: añadir, renombrar con doble clic y quitar', async () => {
-    const red = redDeMentira();
-    const { container } = render(<ListaEventos eventos={EVENTOS} borrados={[]} idioma="es" esAdmin />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver zonas de Feria de Cuenca' }));
-    fireEvent.change(screen.getByLabelText('Nueva zona'), { target: { value: 'Campamento' } });
-    fireEvent.click(screen.getByRole('button', { name: '+ Zona' }));
-    await waitFor(() => expect(red).toHaveLength(1));
-    expect(red[0].cuerpo).toEqual({ accion: 'crearZona', eventoId: 1, nombre: 'Campamento' });
-    fireEvent.doubleClick(screen.getByText('Taberna'));
-    const caja = container.querySelector('.ev-zona .nombre-editando');
-    caja.textContent = 'Taberna grande';
-    fireEvent.blur(caja);
-    await waitFor(() => expect(red).toHaveLength(2));
-    expect(red[1].cuerpo).toEqual({ accion: 'renombrarZona', id: 11, nombre: 'Taberna grande' });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Quitar' })[1]);
-    await waitFor(() => expect(red).toHaveLength(3));
-    expect(red[2].cuerpo).toEqual({ accion: 'quitarZona', id: 12 });
   });
 
   it('109. los borrados salen al final con Recuperar', async () => {
@@ -162,5 +122,56 @@ describe('entrada a Eventos', () => {
   it('111. no hay ningún botón de Eventos en la fila de filtros del inicio', () => {
     render(<Escritorio filas={FILAS} idioma="es" conAcciones />);
     expect(screen.queryByRole('link', { name: 'Eventos' })).toBe(null);
+  });
+});
+
+describe('pantalla de un evento (copiada de la de una caja)', () => {
+  const FERIA = EVENTOS[0];
+  it('113. arriba el nombre, Activo / Antiguo, Añadir zona y Borrar evento; debajo la tabla de zonas', () => {
+    render(<PantallaEvento evento={FERIA} idioma="es" esAdmin />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Feria de Cuenca');
+    expect(screen.getByLabelText('Estado').value).toBe('activo');
+    expect(screen.getByRole('button', { name: 'Añadir zona' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Borrar evento' })).toBeTruthy();
+    expect(screen.getAllByText('Taberna').length).toBeGreaterThan(0);
+  });
+
+  it('114. quien no es de administración solo ve: sin ✎, sin ✕ ni botones', () => {
+    render(<PantallaEvento evento={FERIA} idioma="es" esAdmin={false} />);
+    expect(screen.queryByRole('button', { name: 'Añadir zona' })).toBe(null);
+    expect(screen.queryByRole('button', { name: 'Borrar evento' })).toBe(null);
+    expect(screen.queryByRole('button', { name: 'Cambiar el nombre' })).toBe(null);
+    expect(screen.queryByRole('button', { name: /Quitar/ })).toBe(null);
+    expect(screen.getByText('Activo')).toBeTruthy();
+  });
+
+  it('115. añadir zona, cambiar nombres con ✎ y quitar una zona con confirmación', async () => {
+    const red = redDeMentira();
+    render(<PantallaEvento evento={FERIA} idioma="es" esAdmin />);
+    fireEvent.click(screen.getByRole('button', { name: 'Añadir zona' }));
+    fireEvent.change(screen.getByLabelText('Nombre de la zona'), { target: { value: 'Campamento' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(red).toHaveLength(1));
+    expect(red[0].cuerpo).toEqual({ accion: 'crearZona', eventoId: 1, nombre: 'Campamento' });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cambiar el nombre de Taberna' })[0]);
+    fireEvent.change(screen.getByLabelText('Nombre de la zona'), { target: { value: 'Taberna grande' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(red).toHaveLength(2));
+    expect(red[1].cuerpo).toEqual({ accion: 'renombrarZona', id: 11, nombre: 'Taberna grande' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar el nombre' }));
+    fireEvent.change(screen.getByLabelText('Nombre del evento'), { target: { value: 'Feria de Toledo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(red).toHaveLength(3));
+    expect(red[2].cuerpo).toEqual({ accion: 'renombrarEvento', id: 1, nombre: 'Feria de Toledo' });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Quitar: Escenario' })[0]);
+    expect(screen.getByText('¿Quitar la zona «Escenario»?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Sí' }));
+    await waitFor(() => expect(red).toHaveLength(4));
+    expect(red[3].cuerpo).toEqual({ accion: 'quitarZona', id: 12 });
+  });
+
+  it('116. sin zonas dice "Sin zonas."', () => {
+    render(<PantallaEvento evento={EVENTOS[2]} idioma="es" esAdmin />);
+    expect(screen.getByText('Sin zonas.')).toBeTruthy();
   });
 });
