@@ -60,22 +60,46 @@ describe('borrar una caja', () => {
     await expect(ed().recuperarCaja(caja, ADMIN)).rejects.toThrow('ya no se puede recuperar');
   });
 
-  it('136. pasados 30 días ya no se recupera y se borra del todo', async () => {
+  it('136. las cajas borradas se guardan para siempre: pasados 30 días se siguen recuperando', async () => {
     const { query } = db();
     const caja = (await query("SELECT id FROM sitios WHERE codigo = 'Z1'")).rows[0].id;
     await ed().borrarCaja(caja, ADMIN);
-    await query("UPDATE sitios SET borrado = now() - interval '31 days' WHERE id = $1", [caja]);
-    await expect(ed().recuperarCaja(caja, ADMIN)).rejects.toThrow('ya no se puede recuperar');
-    await ed().purgarCajas();
-    expect((await query('SELECT id FROM sitios WHERE id = $1', [caja])).rows).toEqual([]);
-    expect((await query('SELECT id FROM contenido WHERE sitio_id = $1', [caja])).rows).toEqual([]);
-    expect((await ed().historial({ idioma: 'es' })).find(x => x.accion === 'borrarCaja' && x.sitio_id === caja)).toMatchObject({ caja_borrada: true, caja_recuperable: false });
+    await query("UPDATE sitios SET borrado = now() - interval '400 days' WHERE id = $1", [caja]);
+    expect((await ed().cajasBorradas()).find(c => c.id === caja)).toMatchObject({ codigo: 'Z1', quien: ADMIN.nombre });
+    expect((await ed().historial({ idioma: 'es' })).find(x => x.accion === 'borrarCaja' && x.sitio_id === caja)).toMatchObject({ caja_recuperable: true });
+    await ed().recuperarCaja(caja, ADMIN);
+    expect((await ed().cajasBorradas()).find(c => c.id === caja)).toBeUndefined();
+    expect((await query('SELECT count(*)::int AS n FROM contenido WHERE sitio_id = $1', [caja])).rows[0].n).toBeGreaterThan(0);
   });
 
-  it('137. no se puede crear una caja con el código de una borrada que aún se puede recuperar', async () => {
-    const caja = (await ed().crearCaja({ letra: 'Z', numero: 2 }, ADMIN)).id;
-    await ed().borrarCaja(caja, ADMIN);
-    await expect(ed().crearCaja({ letra: 'Z', numero: 2 }, ADMIN)).rejects.toThrow('está borrada');
+  it('137. crear una caja con el código de una borrada: la borrada pasa a "borrada<código>-<día><mes>"', async () => {
+    const { query } = db();
+    const vieja = (await ed().crearCaja({ letra: 'Z', numero: 2 }, ADMIN)).id;
+    await ed().borrarCaja(vieja, ADMIN);
+    await query("UPDATE sitios SET borrado = '2026-12-13T12:00:00Z' WHERE id = $1", [vieja]);
+    expect(await ed().siguienteNumero('Z')).toBe(2);
+    const nueva = (await ed().crearCaja({ letra: 'Z', numero: 2 }, ADMIN)).id;
+    expect((await query('SELECT codigo FROM sitios WHERE id = $1', [nueva])).rows[0].codigo).toBe('Z2');
+    expect((await query('SELECT codigo FROM sitios WHERE id = $1', [vieja])).rows[0].codigo).toBe('borradaZ2-13dic');
+    // Se borra también la segunda Z2 el mismo día y se crea otra: "-2".
+    await ed().borrarCaja(nueva, ADMIN);
+    await query("UPDATE sitios SET borrado = '2026-12-13T15:00:00Z' WHERE id = $1", [nueva]);
+    await ed().crearCaja({ letra: 'Z', numero: 2 }, ADMIN);
+    expect((await query('SELECT codigo FROM sitios WHERE id = $1', [nueva])).rows[0].codigo).toBe('borradaZ2-13dic-2');
+    // Recuperada, vuelve con el código que tiene ahora.
+    await ed().recuperarCaja(vieja, ADMIN);
+    expect((await query('SELECT codigo, borrado FROM sitios WHERE id = $1', [vieja])).rows[0]).toEqual({ codigo: 'borradaZ2-13dic', borrado: null });
+    await expect(ed().crearCaja({ letra: 'Z', numero: 2 }, ADMIN)).rejects.toThrow('ya existe');
+  });
+
+  it('137b. cambiar el código de una caja: como al crearla, y queda en el historial', async () => {
+    const { query } = db();
+    const vieja = (await query("SELECT id FROM sitios WHERE codigo = 'borradaZ2-13dic'")).rows[0].id;
+    await expect(ed().cambiarCodigo(vieja, { letra: 'Z', numero: 2 }, ADMIN)).rejects.toThrow('ya existe');
+    await ed().cambiarCodigo(vieja, { letra: 'Z', numero: 7 }, ADMIN);
+    expect((await query('SELECT codigo, clave, letra, numero FROM sitios WHERE id = $1', [vieja])).rows[0]).toEqual({ codigo: 'Z7', clave: 'Z7', letra: 'Z', numero: 7 });
+    const h = (await ed().historial({ sitioId: vieja, idioma: 'es' }))[0];
+    expect(h).toMatchObject({ accion: 'cambiarCodigo', detalle: { antes: 'borradaZ2-13dic', despues: 'Z7' } });
   });
 });
 
@@ -235,9 +259,9 @@ describe('lista de cajas del inventario abierto', () => {
     await ed().cerrarInventario(id);
   });
 
-  it('162. los números libres son los huecos entre el 1 y el más alto', async () => {
+  it('162. los números libres son los huecos entre el 1 y el más alto (el de una caja borrada cuenta como libre)', async () => {
     expect(await ed().numerosLibres('P')).toEqual(expect.arrayContaining([3, 89]));
-    expect(await ed().numerosLibres('P')).not.toContain(90);
+    expect(await ed().numerosLibres('P')).toContain(90);
     expect(await ed().numerosLibres('Q')).toEqual([]);
   });
 });

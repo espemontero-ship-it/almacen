@@ -8,8 +8,11 @@ import Link from 'next/link';
 import CajaEditable from './CajaEditable';
 import Papelera from './Papelera';
 import Llenado from './Llenado';
+import CambiarCodigo from './CambiarCodigo';
 import { textosHistorial } from '../../../lib/textosHistorial';
-const { listarEtiquetas, quitados, ultimaRevision, estadoRevision } = require('../../../lib/edicion.cjs');
+const { listarEtiquetas, quitados, ultimaRevision, estadoRevision, siguienteNumero, numerosLibres } = require('../../../lib/edicion.cjs');
+
+const LETRAS = ['P', 'C', 'O', 'M', 'L', 'D', 'A', 'U', 'R'];
 const { obtenerSitio } = require('../../../lib/datos.cjs');
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +34,17 @@ export default async function Sitio({ params }) {
     ? { ...(await estadoRevision(sitio.id, { id: sesion.id, nombre: sesion.nombre })), yo: sesion.nombre ?? null }
     : null;
   const th = textosHistorial(idioma);
+  // Cambiar código (quien edita): lo mismo que en Crear caja, el siguiente número y los libres de cada tipo.
+  let cambiarCodigo = null;
+  if (puedeEditar) {
+    const siguientes = {};
+    const libres = {};
+    for (const l of LETRAS) {
+      siguientes[l] = await siguienteNumero(l);
+      libres[l] = await numerosLibres(l);
+    }
+    cambiarCodigo = <CambiarCodigo sitioId={sitio.id} codigo={sitio.codigo || sitio.nombre} letraActual={sitio.letra} letras={LETRAS} siguientes={siguientes} libres={libres} idioma={idioma} />;
+  }
   // Inventario: junto al título, cuándo se revisó la caja por última vez y quién.
   const revisada = await ultimaRevision(sitio.id);
   const en = idioma === 'en';
@@ -50,7 +64,7 @@ export default async function Sitio({ params }) {
     <>
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido pagina-caja">
-        <CajaEditable sitioId={sitio.id} contenido={sitio.contenido} etiquetas={etiquetas} idioma={idioma} soloVer={!puedeEditar} codigo={sitio.codigo || sitio.nombre} llenado={sitio.llenado} revisionInicial={revisionInicial}
+        <CajaEditable sitioId={sitio.id} contenido={sitio.contenido} etiquetas={etiquetas} idioma={idioma} soloVer={!puedeEditar} codigo={sitio.codigo || sitio.nombre} llenado={sitio.llenado} revisionInicial={revisionInicial} cambiarCodigo={cambiarCodigo}
           titulo={(
             <>
               <h1 className="sitio-titulo"><NombreSitio codigo={sitio.codigo} nombre={sitio.nombre} /></h1>

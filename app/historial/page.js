@@ -3,7 +3,7 @@ import ListaHistorial from '../components/ListaHistorial';
 import { idiomaActual } from '../../lib/idioma';
 import { textosHistorial } from '../../lib/textosHistorial';
 import { sesionActual } from '../../lib/sesionActual';
-const { historial, purgarCajas } = require('../../lib/edicion.cjs');
+const { historial } = require('../../lib/edicion.cjs');
 const { query } = require('../../lib/db.cjs');
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,6 @@ export default async function Historial({ searchParams }) {
 
   const sesion = await sesionActual();
   const puedeEditar = Boolean(sesion && ['admin', 'editor'].includes(sesion.rol));
-  await purgarCajas();
   const cambios = await historial({ sitioId, articuloId, idioma });
   return (
     <>

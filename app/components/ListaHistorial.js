@@ -6,7 +6,7 @@ import DeshacerMovimiento from './DeshacerMovimiento';
 // Estas líneas ya dicen qué caja es en su propio texto.
 const CAJA_EN_TEXTO = new Set(['borrarCaja', 'recuperarCaja']);
 
-// puedeEditar: en la línea más reciente de "Caja borrada" de cada caja sale "Recuperar" durante 30 días.
+// puedeEditar: en la línea más reciente de "Caja borrada" de cada caja sale "Recuperar" (las cajas borradas se guardan para siempre).
 export default function ListaHistorial({ cambios, idioma, mostrarCaja = true, puedeEditar = false }) {
   const t = textosHistorial(idioma);
   if (!cambios.length) return <p className="aviso">{t.vacio}</p>;

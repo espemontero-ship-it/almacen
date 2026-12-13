@@ -2088,3 +2088,8 @@ html body .inv-caja-botones .inv-aspa { width: 28px; height: 28px; }
   html body .cajas-tabla .cajas-cab .solo-escritorio-linea { display: none; }
   html body .cajas-tabla .cajas-cab .solo-movil-linea { display: inline; }
 }
+
+/* Caja: "Cambiar código" junto a "Borrar caja"; Cajas: enlace a "Cajas borradas" debajo del título. */
+html body .cx-borrar-caja { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+html body .cambiar-codigo { max-width: 360px; }
+html body .enlace-cajas-borradas { margin: 0 0 12px; }

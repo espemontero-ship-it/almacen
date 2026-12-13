@@ -64,6 +64,8 @@ export async function POST(request) {
         return Response.json({ ok: true, ...(await ed.borrarCaja(Number(c.sitioId), quien)) });
       case 'recuperarCaja':
         return Response.json({ ok: true, ...(await ed.recuperarCaja(Number(c.sitioId), quien)) });
+      case 'cambiarCodigo':
+        return Response.json({ ok: true, ...(await ed.cambiarCodigo(Number(c.sitioId), c, quien)) });
       case 'crearCaja':
         return Response.json({ ok: true, caja: await ed.crearCaja(c, quien) });
       default:
