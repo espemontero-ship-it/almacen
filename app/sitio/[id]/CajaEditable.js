@@ -9,6 +9,7 @@ import NombreEditable from '../../components/NombreEditable';
 import BorrarCaja from '../../components/BorrarCaja';
 import CamaraEsquina from '../../components/CamaraEsquina';
 import { useOrden } from '../../components/Ordenar';
+import MandarEvento from '../../components/MandarEvento';
 
 // Lista de la caja: columnas que se ordenan tocando su título.
 const CLAVES_CAJA = {
@@ -824,7 +825,7 @@ function MoverBarra({ sitioId, idioma, lineas, alCancelar, alMover }) {
 }
 
 // Con algo elegido: barra de abajo con cuántos, Cancelar y las acciones (Mover, Quitar y, en inventario, ✓ Está).
-function AccionesBarra({ idioma, n, revisando, alCancelar, alMover, alQuitar, alEsta }) {
+function AccionesBarra({ idioma, n, revisando, alCancelar, alMover, alQuitar, alEsta, alMandar }) {
   const en = idioma === 'en';
   const [preguntar, setPreguntar] = useState(false);
   return (
@@ -835,6 +836,7 @@ function AccionesBarra({ idioma, n, revisando, alCancelar, alMover, alQuitar, al
       </div>
       <div className="mover-barra-fila">
         <button type="button" className="boton-secundario" onClick={alMover}>{en ? 'Move' : 'Mover'}</button>
+        {alMandar && <button type="button" className="boton-secundario" onClick={alMandar}>{en ? 'Send to event' : 'Mandar a evento'}</button>}
         <button type="button" className="boton-secundario" onClick={() => setPreguntar(true)}>{en ? 'Remove' : 'Quitar'}</button>
         {revisando && <button type="button" className="boton-secundario" onClick={alEsta}>{en ? '✓ There' : '✓ Está'}</button>}
       </div>
@@ -853,7 +855,7 @@ function AccionesBarra({ idioma, n, revisando, alCancelar, alMover, alQuitar, al
   );
 }
 
-export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, soloVer = false, codigo = '', llenado = null, titulo = null, resumen = '', revisionInicial = null, infoCorta = '' }) {
+export default function CajaEditable({ eventos = null, asignado = null, sitioId, contenido, etiquetas, idioma, soloVer = false, codigo = '', llenado = null, titulo = null, resumen = '', revisionInicial = null, infoCorta = '' }) {
   const router = useRouter();
   const en = idioma === 'en';
   const r = R[en ? 'en' : 'es'];
@@ -872,6 +874,7 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
   const [moviendo, setMoviendo] = useState(false);
   const [elegidos, setElegidos] = useState(() => new Map());
   const [avisoMover, setAvisoMover] = useState('');
+  const [mandando, setMandando] = useState(false);
   // Recién movido aquí: "Movido de C1: 3 artículos · Deshacer" (se queda hasta salir de la caja).
   const [recienMovido, setRecienMovido] = useState(null);
   useEffect(() => {
@@ -1134,6 +1137,19 @@ export default function CajaEditable({ sitioId, contenido, etiquetas, idioma, so
           alMover={() => { setAvisoMover(''); setMoviendo(true); }}
           alQuitar={quitarElegidos}
           alEsta={estaElegidos}
+          alMandar={eventos ? () => { setAvisoMover(''); setMandando(true); } : null}
+        />
+      )}
+      {mandando && (
+        <MandarEvento
+          idioma={idioma}
+          eventos={eventos}
+          filas={lineas.filter(l => elegidos.has(l.id)).map(l => {
+            const disponible = Math.max(0, l.cantidad - ((asignado || {})[l.id] || 0));
+            return { contenidoId: l.id, texto: l.talla ? `${l.nombre} · ${l.talla}` : l.nombre, disponible, cuantos: disponible ? String(disponible) : '' };
+          })}
+          alCerrar={() => setMandando(false)}
+          alHecho={texto => { setMandando(false); setElegidos(new Map()); setAvisoMover(texto); router.refresh(); }}
         />
       )}
       {moviendo && (

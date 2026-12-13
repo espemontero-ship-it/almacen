@@ -14,6 +14,7 @@ const { listarEtiquetas, quitados, ultimaRevision, estadoRevision, siguienteNume
 
 const LETRAS = ['P', 'C', 'O', 'M', 'L', 'D', 'A', 'U', 'R'];
 const { obtenerSitio } = require('../../../lib/datos.cjs');
+const { eventosActivos, asignadoPorContenido } = require('../../../lib/eventos.cjs');
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,10 @@ export default async function Sitio({ params }) {
   const revisionInicial = puedeEditar
     ? { ...(await estadoRevision(sitio.id, { id: sesion.id, nombre: sesion.nombre })), yo: sesion.nombre ?? null }
     : null;
+  // «Mandar a evento» (solo administración): eventos activos y lo ya asignado de cada fila de esta caja.
+  const esAdmin = sesion?.rol === 'admin';
+  const eventos = esAdmin ? await eventosActivos() : null;
+  const asignado = esAdmin ? Object.fromEntries(await asignadoPorContenido(sitio.contenido.map(c => c.id))) : null;
   const th = textosHistorial(idioma);
   // Cambiar código (quien edita): lo mismo que en Crear caja, el siguiente número y los libres de cada tipo.
   let cambiarCodigo = null;
@@ -64,7 +69,7 @@ export default async function Sitio({ params }) {
     <>
       <Cabecera volver idioma={idioma} />
       <main className="contenido reducido pagina-caja">
-        <CajaEditable sitioId={sitio.id} contenido={sitio.contenido} etiquetas={etiquetas} idioma={idioma} soloVer={!puedeEditar} codigo={sitio.codigo || sitio.nombre} llenado={sitio.llenado} revisionInicial={revisionInicial}
+        <CajaEditable eventos={eventos} asignado={asignado} sitioId={sitio.id} contenido={sitio.contenido} etiquetas={etiquetas} idioma={idioma} soloVer={!puedeEditar} codigo={sitio.codigo || sitio.nombre} llenado={sitio.llenado} revisionInicial={revisionInicial}
           titulo={(
             <>
               <h1 className="sitio-titulo"><NombreSitio codigo={sitio.codigo} nombre={sitio.nombre} />{cambiarCodigo}</h1>

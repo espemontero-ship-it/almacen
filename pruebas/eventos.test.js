@@ -108,7 +108,7 @@ describe('asignar a la lista de recogida', () => {
     const zona = await ev().crearZona(evento.id, 'Escenario');
     await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 5, zonaId: zona.id }])).rejects.toThrow('Solo quedan 4');
     await expect(ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 0, zonaId: zona.id }])).rejects.toThrow('Falta cuántos');
-    expect(await ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 4, zonaId: zona.id }])).toEqual({ asignadas: 1 });
+    expect(await ev().asignar(evento.id, [{ contenidoId: fila, cantidad: 4, zonaId: zona.id }])).toMatchObject({ asignadas: 1 });
     const lineas = await ev().lineasEvento(evento.id, 'es');
     expect(lineas).toHaveLength(1);
     expect(lineas[0]).toMatchObject({ nombre: 'Foco', cantidad: 4, codigo: 'Q7', zona_id: zona.id, recogido: false });
@@ -129,15 +129,15 @@ describe('no se asigna dos veces lo mismo', () => {
     const fila = (await query('SELECT id FROM contenido WHERE sitio_id = $1 AND articulo_id = $2', [caja, silla])).rows[0].id;
     const a = await ev().crearEvento('Boda A');
     const b = await ev().crearEvento('Boda B');
-    expect(await ev().asignar(a.id, [{ contenidoId: fila, cantidad: 3 }])).toEqual({ asignadas: 1 });
+    expect(await ev().asignar(a.id, [{ contenidoId: fila, cantidad: 3 }])).toMatchObject({ asignadas: 1 });
     await expect(ev().asignar(a.id, [{ contenidoId: fila, cantidad: 3 }])).rejects.toThrow('Solo quedan 2');
     await expect(ev().asignar(b.id, [{ contenidoId: fila, cantidad: 1 }, { contenidoId: fila, cantidad: 2 }])).rejects.toThrow('Solo quedan 1');
-    expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 2 }])).toEqual({ asignadas: 1 });
+    expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 2 }])).toMatchObject({ asignadas: 1 });
     await expect(ev().asignar(b.id, [{ contenidoId: fila, cantidad: 1 }])).rejects.toThrow('asignado entero');
     expect((await ev().asignadoPorContenido()).get(fila)).toBe(5);
     await ev().cambiarEstado(a.id, 'antiguo');
     expect((await ev().asignadoPorContenido()).get(fila)).toBe(2);
-    expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 3 }])).toEqual({ asignadas: 1 });
+    expect(await ev().asignar(b.id, [{ contenidoId: fila, cantidad: 3 }])).toMatchObject({ asignadas: 1 });
   });
 });
 
@@ -166,5 +166,23 @@ describe('cargado', () => {
     expect((await cant()).cantidad).toBe(5);
     const h = (await query("SELECT accion FROM cambios WHERE contenido_id = $1 AND accion IN ('cargar', 'descargar') ORDER BY id", [fila])).rows.map(r => r.accion);
     expect(h).toEqual(['cargar', 'cargar', 'descargar', 'descargar']);
+  });
+});
+
+describe('mandar a evento ya cargado', () => {
+  it('120. asignar con «Ya cargado» resta de la caja al momento; sin él, no', async () => {
+    const { query } = db();
+    const ed = requerir('../lib/edicion.cjs');
+    const ADMIN = { id: ids.admin, nombre: 'Persona admin' };
+    const caja = (await ed.crearCaja({ letra: 'Q', numero: 10 }, ADMIN)).id;
+    const vaso = (await ed.crearArticulo({ es: 'Vaso', en: 'Glass', sitioId: caja, cantidad: 6 }, ADMIN)).articuloId;
+    const fila = (await query('SELECT id FROM contenido WHERE sitio_id = $1 AND articulo_id = $2', [caja, vaso])).rows[0].id;
+    const evento = await ev().crearEvento('Feria de mandar');
+    expect((await POST(await peticion('admin', { accion: 'asignar', eventoId: evento.id, lineas: [{ contenidoId: fila, cantidad: 2 }], cargado: true }))).status).toBe(200);
+    expect((await query('SELECT cantidad FROM contenido WHERE id = $1', [fila])).rows[0].cantidad).toBe(4);
+    expect((await POST(await peticion('admin', { accion: 'asignar', eventoId: evento.id, lineas: [{ contenidoId: fila, cantidad: 1 }] }))).status).toBe(200);
+    expect((await query('SELECT cantidad FROM contenido WHERE id = $1', [fila])).rows[0].cantidad).toBe(4);
+    expect((await ev().lineasEvento(evento.id, 'es')).map(l => l.recogido).sort()).toEqual([false, true]);
+    expect((await ev().eventosActivos()).some(e => e.id === evento.id)).toBe(true);
   });
 });

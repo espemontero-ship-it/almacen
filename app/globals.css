@@ -2170,3 +2170,13 @@ html body .ev-tabla-lineas .cx-mover-casilla { width: 18px; height: 18px; min-he
 html body .ev-tabla-lineas .esc-foto { width: 56px; height: 56px; flex: none; }
 html body .ev-tabla-lineas .esc-foto img { width: 56px; height: 56px; object-fit: cover; }
 .cx-tabla-caja.ev-tabla-lineas tbody td { height: 64px; }
+
+/* «Mandar a evento»: filas con cuántos de cada caja o artículo, y la casilla «Ya cargado». */
+.me-dialogo { max-width: 460px; }
+.me-filas { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.me-filas td { padding: 4px 0; border-bottom: 1px solid #eee; vertical-align: middle; }
+.me-filas td:last-child { text-align: right; width: 70px; }
+.me-gris { display: block; font-size: 12px; color: var(--secundario); }
+.me-cargado { display: flex; align-items: center; gap: 8px; }
+html body .formulario label.me-cargado { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+html body .formulario label.me-cargado input { width: 18px; height: 18px; margin: 0; flex: none; }
